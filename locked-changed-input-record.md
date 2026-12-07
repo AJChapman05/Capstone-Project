@@ -1,6 +1,6 @@
 # Locked Changed-Input Record — pre-run
 
-Status: **Prediction received; not committed or pushed; changed case not run.** The user previously disclosed that the same prediction was prepared with Codex under the professor's verbal permission. The subsequent message repeats the prediction without an authorship disclosure. This record does not assert that the prediction was AI-off. The capstone assignment requires an AI-off prediction; the applicability of the disclosed verbal permission remains unresolved. Do not run the changed case until the applicable requirement is resolved and the pre-run prediction is committed, successfully pushed, and accessible on the intended GitHub repository.
+Status: New student-authored AI-off prediction recorded; not yet committed or pushed to GitHub; changed case not run.
 
 ## Prediction supplied by the student — verbatim
 
