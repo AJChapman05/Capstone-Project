@@ -1,0 +1,6 @@
+{
+  "year": 2024,
+  "income_statement": {"revenue": 100.0, "cost_of_sales": 60.0, "operating_expenses": 20.0, "interest_expense": 2.0, "non_operating_income_expense": 0.0, "income_tax_expense": 3.0, "net_income": 15.0},
+  "balance_sheet": {"cash": 10.0, "short_term_investments": 0.0, "accounts_receivable": 10.0, "inventory": 10.0, "other_current_assets": 0.0, "net_ppe": 50.0, "other_noncurrent_assets": 20.0, "accounts_payable": 10.0, "accrued_liabilities": 5.0, "other_liabilities": 10.0, "total_debt": 45.0, "equity": 30.0},
+  "cash_flow": {"net_income": 15.0, "ending_cash": 10.0}
+}

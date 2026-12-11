@@ -1,0 +1,17 @@
+Start: 2026-12-07T17:47:01-05:00
+End: 2026-12-07T17:47:02-05:00
+Command: /Users/ajchapman/ai-finance-fin43900/project-2-investment-management/.venv/bin/python -m pytest -v -p no:cacheprovider tests/test_integration.py tests/test_app.py
+Exit: 0
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/ajchapman/ai-finance-fin43900/project-2-investment-management/.venv/bin/python
+rootdir: /Users/ajchapman/ai-finance-fin43900/capstone
+collecting ... collected 6 items
+
+tests/test_integration.py::test_actual_cross_component_contradiction PASSED [ 16%]
+tests/test_integration.py::test_missing_or_incomplete_snapshot_manifest_cannot_pass PASSED [ 33%]
+tests/test_integration.py::test_missing_stale_contradictory_corporate_evidence_blocks PASSED [ 50%]
+tests/test_integration.py::test_each_non_exempt_issuer_aggregated_and_unknown_liquidity_not_counted PASSED [ 66%]
+tests/test_integration.py::test_guard_rejects_unknown_evidence_numbers_and_schema PASSED [ 83%]
+tests/test_app.py::test_app_displays_decision_and_guarded_review PASSED  [100%]
+
+============================== 6 passed in 0.24s ===============================

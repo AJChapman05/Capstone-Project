@@ -1,0 +1,17 @@
+{
+  "revenue_growth": [0.1, 0.1, 0.1, 0.1, 0.1],
+  "gross_margin": [0.4, 0.4, 0.4, 0.4, 0.4],
+  "operating_expense_pct_revenue": [0.2, 0.2, 0.2, 0.2, 0.2],
+  "interest_expense": [2.0, 2.0, 2.0, 2.0, 2.0], "non_operating_income_expense": [0.0, 0.0, 0.0, 0.0, 0.0], "tax_rate": [0.25, 0.25, 0.25, 0.25, 0.25],
+  "accounts_receivable_pct_revenue": [0.1, 0.1, 0.1, 0.1, 0.1], "inventory_pct_cost_of_sales": [0.1, 0.1, 0.1, 0.1, 0.1], "other_current_assets_pct_revenue": [0.0, 0.0, 0.0, 0.0, 0.0],
+  "accounts_payable_pct_cost_of_sales": [0.1, 0.1, 0.1, 0.1, 0.1], "accrued_liabilities_pct_operating_expenses": [0.05, 0.05, 0.05, 0.05, 0.05],
+  "capex_pct_revenue": [0.1, 0.1, 0.1, 0.1, 0.1], "depreciation_pct_beginning_net_ppe": [0.1, 0.1, 0.1, 0.1, 0.1], "short_term_investments": [0.0, 0.0, 0.0, 0.0, 0.0],
+  "other_noncurrent_assets": [20.0, 20.0, 20.0, 20.0, 20.0], "other_liabilities": [10.0, 10.0, 10.0, 10.0, 10.0],
+  "net_debt_issuance": [0.0, 0.0, 0.0, 0.0, 0.0], "dividends": [0.0, 0.0, 0.0, 0.0, 0.0],
+  "valuation": {"wacc": 0.10, "terminal_growth": 0.03, "cash": 10.0, "short_term_investments": 0.0, "debt": 45.0, "lease_obligations": 0.0, "noncontrolling_interest": 0.0, "other_material_claims": 0.0, "other_non_operating_assets": 0.0, "common_shares_outstanding": 10.0},
+  "decision_analysis": {
+    "cases": {"low": {"overrides": {"revenue_growth": [0.05, 0.05, 0.05, 0.05, 0.05]}}, "base": {"overrides": {}}, "high": {"overrides": {"revenue_growth": [0.15, 0.15, 0.15, 0.15, 0.15]}}},
+    "one_at_a_time": [{"driver": "revenue_growth", "low": [0.05, 0.05, 0.05, 0.05, 0.05], "high": [0.15, 0.15, 0.15, 0.15, 0.15]}],
+    "wacc_values": [0.09, 0.10], "terminal_growth_values": [0.02, 0.03], "market_implied_enterprise_value": 300.0
+  }
+}

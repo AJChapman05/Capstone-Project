@@ -1,0 +1,32 @@
+{
+  "expense_da": {
+    "reconciled": false,
+    "reviewer": "Codex (source and model review)",
+    "date": "2026-12-10",
+    "rationale": "Primary filing values and the derived FY2025 54.4871% expense anchor are checked and arithmetically reconciled. Future expense paths and the unquantified depreciation embedded in product/distribution costs remain scenario assumptions; therefore source-to-forecast readiness remains unverified.",
+    "evidence_paths": [
+      "docs/source-verification-review.md",
+      "docs/financial-evidence-reconciliation.md"
+    ]
+  },
+  "restructuring": {
+    "reconciled": false,
+    "reviewer": "Codex (source and model review)",
+    "date": "2026-12-10",
+    "rationale": "Q3 charges are verified by plan vintage and category, and the September 8-K estimate is verified as a company estimate. Future payment timing, overlap, tax, mixed lease cash share, asset allocation, and further accrual settlements are not specified sufficiently to reconcile to the forecast; source-to-forecast readiness remains unverified.",
+    "evidence_paths": [
+      "docs/source-verification-review.md",
+      "docs/financial-evidence-reconciliation.md"
+    ]
+  },
+  "financing_availability": {
+    "reconciled": false,
+    "reviewer": "Codex (source and model review)",
+    "date": "2026-12-10",
+    "rationale": "June 28 commitment and $150m LC sublimit are verified; baseline conservatively deducts the full LC sublimit to model $2,850m, with $3,000m shown as an upper-bound gross-commitment sensitivity. Actual LC use and October/future availability are not established, so source-to-forecast availability remains NOT VERIFIED.",
+    "evidence_paths": [
+      "docs/source-verification-review.md",
+      "docs/financial-evidence-reconciliation.md"
+    ]
+  }
+}

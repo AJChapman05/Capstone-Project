@@ -1,0 +1,8 @@
+{
+  "claims": [
+    {"evidence_id": "corporate_gate", "observed_status": "FAIL"},
+    {"evidence_id": "issuer_check", "observed_status": "PASS"}
+  ],
+  "finding": "A material omission exists regarding the reconciliation of restructuring charges, production-cost depreciation, and facility availability to the forecast. This matters because the model treats restructuring as a timing and tax scenario without verifying actual payment schedules or the impact of unquantified production depreciation, creating potential misalignment between modeled cash flows and reported financial reality.",
+  "question": "Can the restructuring charge timing and the impact of production-cost depreciation be reconciled against the forecast to validate the cash flow projections?"
+}

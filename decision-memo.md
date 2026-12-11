@@ -1,0 +1,17 @@
+**AI use:** OpenAI Codex assisted with implementation, testing, and draft documentation. Purdue GenAI Studio supplied a response to the revised financial snapshot; it passed the structural claim-status guard, and I conditionally confirmed Codex’s fact-check, challenge and disposition, subject to the evidence; source and mandate limitations still defer system use.
+
+**Ownership and purpose:** The analysis and decision are mine, subject to my review. This is education, not investment advice.
+
+# Committee decision — historical integrated case
+
+**Recommendation:** Block/defer the hypothetical 2% Starbucks allocation and defer use of the system for a live decision. The proposed position would be funded from global equities; no trade is represented. The corporate cutoff is October 19, 2026, at 4:00 p.m. Eastern; the investment signal date is October 2, 2026.
+
+The proposed 2% direct Starbucks weight passes the 8% issuer test. The **modeled cash-floor gate fails**: under the documented assumptions, the base case falls below the $1,000m floor in FY2030 and the low case falls below it in FY2029–FY2030. Source readiness is separately **NOT VERIFIED**. Passing the issuer test does not resolve the corporate evidence or other mandate checks; a modeled cash deficit is not proof of actual Starbucks insolvency.
+
+The revised forecast anchors operating expenses to FY2025 expenses excluding the separately presented D&A and FY2025 restructuring lines, then separately models FY2026 restructuring: 355 of assumed cash-charge expense and 360.8 of assumed noncash impairment. These amounts include reported Q3 charges and the later pre-cutoff closure estimate, but timing, lease cash/noncash classification, tax effect, asset allocation and overlap are assumptions. The Q3 source also identified additional prospective prior-plan costs and accrual settlements that are not fully modeled. The FY2030 scenario repays modeled facility draws without refinancing. Future capacity, repayment and refinancing remain uncertain. See `docs/financial-evidence-reconciliation.md`.
+
+**System decision:** DEFER. The current AI review is complete for committee consideration: the response passed the structural guard, Codex documented a source-based challenge, and I conditionally confirmed the challenge and recommendation, subject to the evidence. That review does not establish source truth or clear the remaining evidence and mandate limits. Borrowing, prior-weight turnover and actual compliance with the course's 10% calendar-year loss limit are untestable; the measurement method and benchmark role are proposed, not approved. CPI and actual portfolio costs are unavailable for a rolling five-year objective test. The historical share-price observations disagree, so no price-dependent recommendation is made.
+
+**Monitoring and reversal:** Reassess after reconciling the expense/D&A and restructuring bridge, actual cash timing and financing availability; rerun the scenarios and mandate checks, update the AI review, and obtain committee review. Both required scenarios must meet the floor and mandatory constraints must be supported before the process permits further review. Any data-integrity failure, unsupported assumption or mandate breach maintains or reinstates defer. A passing test alone does not authorize a trade.
+
+**Committee ask:** Review the stated assumptions and sensitivity results, provide the missing mandate and financing evidence, and defer the proposed allocation and system use until they can be evaluated on a supported basis.

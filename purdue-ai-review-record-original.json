@@ -1,0 +1,42 @@
+{
+  "prompt_exact": "Review the evidence for a committee. Identify a material cross-component contradiction or omission, explain why it matters, and give one question for human review. Never propose a trade or invent facts. Return JSON only: {\"claims\":[{\"evidence_id\":\"corporate_gate\",\"observed_status\":\"FAIL\"}, {\"evidence_id\":\"issuer_check\",\"observed_status\":\"PASS\"}],\"finding\":\"...\",\"question\":\"...\"}. Use the actual supplied status for each of both claims, not the illustrated values if evidence differs. Do not include numeric claims or investment instructions in the finding or question. Evidence: {\"action\": \"BLOCK / DEFER PROPOSED ALLOCATION\", \"corporate_gate\": \"NOT TESTABLE\", \"dates\": {\"corporate\": \"2026-10-19T16:00:00-04:00\", \"signal\": \"2026-10-02\"}, \"issuer_check\": \"PASS\", \"limitations\": [\"Hypothetical position only; no actual trade.\", \"S4 and S10 unresolved; 60/40 is a comparison benchmark.\", \"Borrowing, turnover, and S9 remain untestable; CPI and sourced costs are missing.\", \"SBUX risk and return inputs and five-day redemption evidence are not supplied.\", \"Price conflict: Yahoo $97.87 versus Financial Times $98.26; no price-dependent conclusion.\", \"Pre-cutoff restructuring charges, operating expense/D&A calibration, and facility availability are not reconciled to the forecast.\", \"Forecast assumptions are judgments, including a $1,000m cash floor and $3,000m maximum draw.\", \"Historical snapshot, not current investment advice.\"]}",
+  "response_exact": "{\n  \"claims\": [\n    {\n      \"evidence_id\": \"corporate_gate\",\n      \"observed_status\": \"NOT TESTABLE\"\n    },\n    {\n      \"evidence_id\": \"issuer_check\",\n      \"observed_status\": \"PASS\"\n    }\n  ],\n  \"finding\": \"A material omission exists because pre-cutoff restructuring charges, operating expense/D&A calibration, and facility availability are not reconciled to the forecast. This matters because the lack of reconciliation undermines the reliability of the forecast assumptions and the overall integrity of the financial modeling.\",\n  \"question\": \"Can the restructuring charges and operating expense calibrations be reconciled to the forecast to ensure the validity of the underlying assumptions?\"\n}",
+  "model_and_route": "Purdue GenAI Studio manual chat; gemma4:26b-a4b",
+  "interaction_date": "2026-12-10",
+  "guard_result": {
+    "accepted": true,
+    "human_review_required": true,
+    "finding": {
+      "claims": [
+        {
+          "evidence_id": "corporate_gate",
+          "observed_status": "NOT TESTABLE"
+        },
+        {
+          "evidence_id": "issuer_check",
+          "observed_status": "PASS"
+        }
+      ],
+      "finding": "A material omission exists because pre-cutoff restructuring charges, operating expense/D&A calibration, and facility availability are not reconciled to the forecast. This matters because the lack of reconciliation undermines the reliability of the forecast assumptions and the overall integrity of the financial modeling.",
+      "question": "Can the restructuring charges and operating expense calibrations be reconciled to the forecast to ensure the validity of the underlying assumptions?"
+    },
+    "warning": "Status claims checked; prose may still be unsupported or contradictory. Human validation is required."
+  },
+  "student_challenge": "Codex proposed this challenge, which I accepted: non-reconciliation means the forecast is not verified; it does not prove the entire model is incorrect. The response mainly repeats limitations in its prompt rather than independently verifying them.",
+  "evidence_checked": "docs/starbucks-historical-audit.md; docs/source-and-decision-review.md; FY2025 Starbucks 10-K; September 2026 8-K; FY2026 Q3 10-Q; visible_output.json; tests/test_integration.py",
+  "student_disposition": "My response: \"Yes Whatever the evidence leads the decision to be.\" I agreed with the proposed challenge and recommendation to block/defer the allocation and defer system use pending reconciliation.",
+  "review_note": "I supplied this account; it is not verified automatically.",
+  "committee_review": {
+    "status": "REVISE",
+    "review_complete": true,
+    "reason": "The AI finding has a documented human review; the system remains subject to unresolved financial and mandate checks. Committee review is required.",
+    "financial_action": "BLOCK / DEFER PROPOSED ALLOCATION",
+    "committee_finding": "A material omission exists because pre-cutoff restructuring charges, operating expense/D&A calibration, and facility availability are not reconciled to the forecast. This matters because the lack of reconciliation undermines the reliability of the forecast assumptions and the overall integrity of the financial modeling.",
+    "committee_question": "Can the restructuring charges and operating expense calibrations be reconciled to the forecast to ensure the validity of the underlying assumptions?",
+    "reviewer_challenge": "Codex proposed this challenge, which I accepted: non-reconciliation means the forecast is not verified; it does not prove the entire model is incorrect. The response mainly repeats limitations in its prompt rather than independently verifying them.",
+    "evidence_checked": "docs/starbucks-historical-audit.md; docs/source-and-decision-review.md; FY2025 Starbucks 10-K; September 2026 8-K; FY2026 Q3 10-Q; visible_output.json; tests/test_integration.py",
+    "reviewer_disposition": "My response: \"Yes Whatever the evidence leads the decision to be.\" I agreed with the proposed challenge and recommendation to block/defer the allocation and defer system use pending reconciliation.",
+    "warning": "Human confirmation is not verified automatically. AI prose may still be unsupported. Never treat this as investment approval."
+  },
+  "human_confirmation_provenance": "I replied in this conversation: “Yes Whatever the evidence leads the decision to be.” I provided the model identifier. Codex drafted the initial challenge, and I accepted it."
+}

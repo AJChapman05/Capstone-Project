@@ -1,0 +1,10 @@
+{
+  "corporate/analysis.py": "0d939ec75bc57c0fcb1eb0b44ab21c7c1a93fbf18e89685819aa9c5278be93ad",
+  "corporate/data/historical/verified.json": "f8209d575a1898b2a33ae82027bab19a022574e93c4242972d8086ae3fb88e57",
+  "corporate/data/assumptions/approved.json": "1bbeb5031a0a02c0ccfbf432a3fb21236ccf734cf7d1d4fe9b9f8de626478b38",
+  "evidence/starbucks-source-ledger.md": "85e2909370a67d61521b8861a1f21163e6397c7ed4f6b7294562316a87aa01f2",
+  "evidence/starbucks-assumptions.md": "71688501ae74ab76e5d58b9ab011c0d1fec69b3c965b9c4c2746042082dbf42d",
+  "evidence/starbucks-validation.md": "10f49dff79347da0804349e9912f831fd72f4c097b49757b3a2bd8edb28b56f9",
+  "evidence/starbucks-cold-run.md": "4a24ed1e40b18a078029f72cda6e422dc157b9da0d4cf51d8845b814ae69cb96",
+  "evidence/starbucks-prior-visible.json": "26bc3902ab5065f5c07530f704baa8cee9432c95496220366a69d7a395669817"
+}

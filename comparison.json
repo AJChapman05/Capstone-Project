@@ -1,0 +1,402 @@
+{
+  "commit": "572f8b9291d8210bca72e068377734288f9297c2",
+  "commit_time_utc": "2026-12-07T22:25:52+00:00",
+  "run_start_utc": "2026-12-07T22:44:25+00:00",
+  "run_end_utc": "2026-12-07T22:44:25+00:00",
+  "single_change": {
+    "path": "financing_policy.minimum_cash",
+    "old_usd_m": 1000,
+    "new_usd_m": 1500
+  },
+  "provenance": "Student-selected sensitivity, not approved company policy; baseline source/model hash guard checked; no canonical reviewed hash or source was changed.",
+  "baseline": {
+    "scenarios": {
+      "base": [
+        {
+          "year": 2026,
+          "cash": 1000.0,
+          "minimum": 1000.0,
+          "met": true,
+          "draw": 677.3057523999987,
+          "cumulative_draw": 677.3057523999987,
+          "financing_interest": 0.0
+        },
+        {
+          "year": 2027,
+          "cash": 627.075938402204,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 2322.6942476000013,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 33.86528761999994
+        },
+        {
+          "year": 2028,
+          "cash": -1846.4233820704771,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2029,
+          "cash": -4004.047734812064,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2030,
+          "cash": -5870.414611445647,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        }
+      ],
+      "low": [
+        {
+          "year": 2026,
+          "cash": 1000.0,
+          "minimum": 1000.0,
+          "met": true,
+          "draw": 1159.3598518719987,
+          "cumulative_draw": 1159.3598518719987,
+          "financing_interest": 0.0
+        },
+        {
+          "year": 2027,
+          "cash": -386.728042064261,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 1840.6401481280013,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 57.96799259359994
+        },
+        {
+          "year": 2028,
+          "cash": -3388.9714812291772,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2029,
+          "cash": -6100.437948004068,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2030,
+          "cash": -8553.839308589186,
+          "minimum": 1000.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        }
+      ]
+    },
+    "corporate_gate": {
+      "status": "FAIL",
+      "blocks_proposal": true,
+      "failures": [
+        {
+          "case": "base",
+          "year": 2027,
+          "cash_usd_m": 627.075938402204,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "base",
+          "year": 2028,
+          "cash_usd_m": -1846.4233820704771,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "base",
+          "year": 2029,
+          "cash_usd_m": -4004.047734812064,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "base",
+          "year": 2030,
+          "cash_usd_m": -5870.414611445647,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "low",
+          "year": 2027,
+          "cash_usd_m": -386.728042064261,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "low",
+          "year": 2028,
+          "cash_usd_m": -3388.9714812291772,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "low",
+          "year": 2029,
+          "cash_usd_m": -6100.437948004068,
+          "minimum_usd_m": 1000.0
+        },
+        {
+          "case": "low",
+          "year": 2030,
+          "cash_usd_m": -8553.839308589186,
+          "minimum_usd_m": 1000.0
+        }
+      ],
+      "reason": "Base and low must meet the floor in all five years."
+    },
+    "proposed_action": "BLOCK / DEFER PROPOSED ALLOCATION",
+    "proposal_mandate_checks": {
+      "weights_sum": {
+        "status": "PASS",
+        "reason": "100.0%; mandate requires 100.0%."
+      },
+      "long_only": {
+        "status": "PASS",
+        "reason": "Lowest weight is 0.0%; no short sales."
+      },
+      "reserve": {
+        "status": "PASS",
+        "reason": "14.0% reserve-eligible versus 3.0% required for four $0.75m distributions on $100m."
+      },
+      "liquidity": {
+        "status": "PASS",
+        "reason": "Known liquid 98.0%; unknown 2.0%; minimum 90.0% within 5 business days. Unknown is not counted as liquid."
+      },
+      "issuer": {
+        "status": "PASS",
+        "reason": "Direct non-exempt issuer totals: {'Acme Corp': 0.0, 'Starbucks Corporation': 0.02}; maximum 8.0% each."
+      },
+      "derivatives": {
+        "status": "PASS",
+        "reason": "All selected Lab 13 holdings are labeled non-derivative."
+      },
+      "borrowing": {
+        "status": "NOT TESTABLE",
+        "reason": "Portfolio weights cannot establish whether the investor borrowed externally; committee evidence is required."
+      },
+      "turnover": {
+        "status": "NOT TESTABLE",
+        "reason": "No prior approved portfolio was supplied."
+      },
+      "calendar_year_loss": {
+        "status": "NOT TESTABLE",
+        "reason": "S9 lacks a risk measure, test method, and breach procedure."
+      }
+    },
+    "system_decision": "DEFER decision use pending AI evidence, source review, unresolved mandates, and cold run"
+  },
+  "changed": {
+    "scenarios": {
+      "base": [
+        {
+          "year": 2026,
+          "cash": 1500.0,
+          "minimum": 1500.0,
+          "met": true,
+          "draw": 1177.3057523999987,
+          "cumulative_draw": 1177.3057523999987,
+          "financing_interest": 0.0
+        },
+        {
+          "year": 2027,
+          "cash": 608.575938402204,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 1822.6942476000013,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 58.86528761999994
+        },
+        {
+          "year": 2028,
+          "cash": -1864.9233820704771,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2029,
+          "cash": -4022.547734812064,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2030,
+          "cash": -5888.914611445647,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        }
+      ],
+      "low": [
+        {
+          "year": 2026,
+          "cash": 1500.0,
+          "minimum": 1500.0,
+          "met": true,
+          "draw": 1659.3598518719987,
+          "cumulative_draw": 1659.3598518719987,
+          "financing_interest": 0.0
+        },
+        {
+          "year": 2027,
+          "cash": -405.228042064261,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 1340.6401481280013,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 82.96799259359994
+        },
+        {
+          "year": 2028,
+          "cash": -3407.4714812291772,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2029,
+          "cash": -6118.937948004068,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        },
+        {
+          "year": 2030,
+          "cash": -8572.339308589186,
+          "minimum": 1500.0,
+          "met": false,
+          "draw": 0.0,
+          "cumulative_draw": 3000.0,
+          "financing_interest": 150.0
+        }
+      ]
+    },
+    "corporate_gate": {
+      "status": "FAIL",
+      "blocks_proposal": true,
+      "failures": [
+        {
+          "case": "base",
+          "year": 2027,
+          "cash_usd_m": 608.575938402204,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "base",
+          "year": 2028,
+          "cash_usd_m": -1864.9233820704771,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "base",
+          "year": 2029,
+          "cash_usd_m": -4022.547734812064,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "base",
+          "year": 2030,
+          "cash_usd_m": -5888.914611445647,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "low",
+          "year": 2027,
+          "cash_usd_m": -405.228042064261,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "low",
+          "year": 2028,
+          "cash_usd_m": -3407.4714812291772,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "low",
+          "year": 2029,
+          "cash_usd_m": -6118.937948004068,
+          "minimum_usd_m": 1500.0
+        },
+        {
+          "case": "low",
+          "year": 2030,
+          "cash_usd_m": -8572.339308589186,
+          "minimum_usd_m": 1500.0
+        }
+      ],
+      "reason": "Base and low must meet the floor in all five years."
+    },
+    "proposed_action": "BLOCK / DEFER PROPOSED ALLOCATION",
+    "proposal_mandate_checks": {
+      "weights_sum": {
+        "status": "PASS",
+        "reason": "100.0%; mandate requires 100.0%."
+      },
+      "long_only": {
+        "status": "PASS",
+        "reason": "Lowest weight is 0.0%; no short sales."
+      },
+      "reserve": {
+        "status": "PASS",
+        "reason": "14.0% reserve-eligible versus 3.0% required for four $0.75m distributions on $100m."
+      },
+      "liquidity": {
+        "status": "PASS",
+        "reason": "Known liquid 98.0%; unknown 2.0%; minimum 90.0% within 5 business days. Unknown is not counted as liquid."
+      },
+      "issuer": {
+        "status": "PASS",
+        "reason": "Direct non-exempt issuer totals: {'Acme Corp': 0.0, 'Starbucks Corporation': 0.02}; maximum 8.0% each."
+      },
+      "derivatives": {
+        "status": "PASS",
+        "reason": "All selected Lab 13 holdings are labeled non-derivative."
+      },
+      "borrowing": {
+        "status": "NOT TESTABLE",
+        "reason": "Portfolio weights cannot establish whether the investor borrowed externally; committee evidence is required."
+      },
+      "turnover": {
+        "status": "NOT TESTABLE",
+        "reason": "No prior approved portfolio was supplied."
+      },
+      "calendar_year_loss": {
+        "status": "NOT TESTABLE",
+        "reason": "S9 lacks a risk measure, test method, and breach procedure."
+      }
+    },
+    "system_decision": "DEFER decision use pending AI evidence, source review, unresolved mandates, and cold run"
+  },
+  "baseline_sha256": {
+    "assumptions": "1bbeb5031a0a02c0ccfbf432a3fb21236ccf734cf7d1d4fe9b9f8de626478b38",
+    "output": "72a2d4eded0c5761a1b5a3e1cef4a0775393b822940917e0c51128b27e6a129a"
+  }
+}

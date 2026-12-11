@@ -1,0 +1,988 @@
+{
+  "scope": "Illustrative scenario calculations, not reconciled cash flows or verified capacity.",
+  "cash_shock": "Additional one-time $200m after-tax cash proxy beyond the baseline FY2026 pretax restructuring charge; assumes immediate 26% tax benefit and no overlap. Not a source-backed payment schedule.",
+  "opex_proxy": "Prior 61% starting operating-expense ratio is retained only as a sensitivity; revised baseline excludes the FY2025 separately reported D&A and restructuring expense. Production-cost depreciation allocation remains unknown.",
+  "prior_plan_stress": "The $230m prior-plan scenario assumes all estimated mixed costs are incremental FY2027 cash expense with immediate modeled tax effects; this is not a verified cash schedule.",
+  "output": {
+    "baseline": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1695.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 186.26
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 543.16
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 199.48
+          },
+          {
+            "year": 2030,
+            "cash": 213.24,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1182.86,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1264.33
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1181.6
+          },
+          {
+            "year": 2029,
+            "cash": 648.02,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 554.07
+          },
+          {
+            "year": 2030,
+            "cash": -2983.32,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "capacity_1500m": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1695.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 186.26
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 543.16
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 199.48
+          },
+          {
+            "year": 2030,
+            "cash": 213.24,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1182.86,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1264.33
+          },
+          {
+            "year": 2028,
+            "cash": 54.07,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 235.67
+          },
+          {
+            "year": 2029,
+            "cash": -816.98,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": -2892.82,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2028,
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "capacity_zero": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1695.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 813.74,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2028,
+            "cash": 277.46,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": 104.97,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": 281.49,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1182.86,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": -264.33,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2028,
+            "cash": -1399.15,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": -2214.7,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": -2735.04,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "low": [
+          2027,
+          2028,
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "dividends_halved": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 3081.45,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 3585.14,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2028,
+            "cash": 4434.56,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": 5647.77,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": 7209.99,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 2568.56,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 2507.07,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2028,
+            "cash": 2757.95,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": 3328.1,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": 4193.46,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [],
+        "low": []
+      },
+      "scenario_gate": "PASS"
+    },
+    "q3_lease_costs_noncash": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1750.35,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 134.54
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 543.52
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 199.37
+          },
+          {
+            "year": 2030,
+            "cash": 265.21,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1237.46,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1212.61
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1181.95
+          },
+          {
+            "year": 2029,
+            "cash": 699.51,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 605.45
+          },
+          {
+            "year": 2030,
+            "cash": -2933.25,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "closure_charge_in_2027": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1817.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 181.0
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 544.02
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 200.15
+          },
+          {
+            "year": 2030,
+            "cash": 216.45,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1304.86,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1259.07
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1182.46
+          },
+          {
+            "year": 2029,
+            "cash": 651.76,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 558.48
+          },
+          {
+            "year": 2030,
+            "cash": -2980.24,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "prior_plan_230_cash_2027": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1695.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 356.46
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 549.46
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 206.01
+          },
+          {
+            "year": 2030,
+            "cash": 23.44,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1182.86,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1434.53
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1187.89
+          },
+          {
+            "year": 2029,
+            "cash": 464.99,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 377.57
+          },
+          {
+            "year": 2030,
+            "cash": -3166.35,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "cash_shock_fy2026": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1495.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 386.26
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 550.56
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 207.15
+          },
+          {
+            "year": 2030,
+            "cash": -9.79,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 17.14
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1447.82
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1189.02
+          },
+          {
+            "year": 2029,
+            "cash": 432.26,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 346.01
+          },
+          {
+            "year": 2030,
+            "cash": -3199.07,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "cash_shock_fy2027": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1695.75,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 386.26
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 550.56
+          },
+          {
+            "year": 2029,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 207.15
+          },
+          {
+            "year": 2030,
+            "cash": -9.79,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1182.86,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 0.0
+          },
+          {
+            "year": 2027,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1464.33
+          },
+          {
+            "year": 2028,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1189.0
+          },
+          {
+            "year": 2029,
+            "cash": 432.95,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 346.67
+          },
+          {
+            "year": 2030,
+            "cash": -3198.39,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2030
+        ],
+        "low": [
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "prior_opex_assumption": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 846.2
+          },
+          {
+            "year": 2027,
+            "cash": 432.94,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 2153.8
+          },
+          {
+            "year": 2028,
+            "cash": -2055.52,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": -4224.97,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": -9100.7,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1328.25
+          },
+          {
+            "year": 2027,
+            "cash": -580.87,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 1671.75
+          },
+          {
+            "year": 2028,
+            "cash": -3598.07,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": -6321.36,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": -11784.12,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "low": [
+          2027,
+          2028,
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    },
+    "combined_opex_capacity_cash_shock": {
+      "cases": {
+        "base": [
+          {
+            "year": 2026,
+            "cash": 1000.0,
+            "minimum": 1000.0,
+            "met": true,
+            "draw": 1046.2
+          },
+          {
+            "year": 2027,
+            "cash": -1274.46,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 453.8
+          },
+          {
+            "year": 2028,
+            "cash": -3707.42,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": -5821.37,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": -9141.6,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ],
+        "low": [
+          {
+            "year": 2026,
+            "cash": 971.75,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 1500.0
+          },
+          {
+            "year": 2027,
+            "cash": -2287.22,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2028,
+            "cash": -5248.93,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2029,
+            "cash": -7916.71,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          },
+          {
+            "year": 2030,
+            "cash": -11823.98,
+            "minimum": 1000.0,
+            "met": false,
+            "draw": 0.0
+          }
+        ]
+      },
+      "failed_years": {
+        "base": [
+          2027,
+          2028,
+          2029,
+          2030
+        ],
+        "low": [
+          2026,
+          2027,
+          2028,
+          2029,
+          2030
+        ]
+      },
+      "scenario_gate": "FAIL"
+    }
+  }
+}

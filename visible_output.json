@@ -1,0 +1,401 @@
+{
+  "historical_only": true,
+  "corporate_cutoff": "2026-10-19T16:00:00-04:00",
+  "signal_date": "2026-10-02",
+  "signal": {
+    "decision_date": "2026-10-02",
+    "first_observation": "2026-07-01",
+    "latest_observation": "2026-09-01",
+    "first_yield_percent": 6.19,
+    "latest_yield_percent": 6.47,
+    "change_bps": 28.0,
+    "state": "BAA yield increased"
+  },
+  "selection_reason": "Candidate A selected after a positive BAA change; D remains an alternative coded-rule pass, not a suitability conclusion.",
+  "corporate_cases": {
+    "base": [
+      {
+        "year": 2026,
+        "cash": 1695.7520587241465,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2027,
+        "cash": 1000.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2028,
+        "cash": 1000.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2029,
+        "cash": 1000.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2030,
+        "cash": 213.23736519203794,
+        "minimum": 1000.0,
+        "met": false
+      }
+    ],
+    "low": [
+      {
+        "year": 2026,
+        "cash": 1182.8589630296624,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2027,
+        "cash": 1000.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2028,
+        "cash": 1000.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2029,
+        "cash": 648.0190629103304,
+        "minimum": 1000.0,
+        "met": false
+      },
+      {
+        "year": 2030,
+        "cash": -2983.3176215259655,
+        "minimum": 1000.0,
+        "met": false
+      }
+    ]
+  },
+  "corporate_gate": {
+    "status": "FAIL",
+    "blocks_proposal": true,
+    "failures": [
+      {
+        "case": "base",
+        "year": 2030,
+        "cash_usd_m": 213.23736519203794,
+        "minimum_usd_m": 1000.0
+      },
+      {
+        "case": "low",
+        "year": 2029,
+        "cash_usd_m": 648.0190629103304,
+        "minimum_usd_m": 1000.0
+      },
+      {
+        "case": "low",
+        "year": 2030,
+        "cash_usd_m": -2983.3176215259655,
+        "minimum_usd_m": 1000.0
+      }
+    ],
+    "reason": "Base and low must meet the floor in all five years.",
+    "scope": "Conditional model test under stated assumptions; not verified actual company liquidity."
+  },
+  "illustrative_corporate_gate": {
+    "status": "FAIL",
+    "blocks_proposal": true,
+    "failures": [
+      {
+        "case": "base",
+        "year": 2030,
+        "cash_usd_m": 213.23736519203794,
+        "minimum_usd_m": 1000.0
+      },
+      {
+        "case": "low",
+        "year": 2029,
+        "cash_usd_m": 648.0190629103304,
+        "minimum_usd_m": 1000.0
+      },
+      {
+        "case": "low",
+        "year": 2030,
+        "cash_usd_m": -2983.3176215259655,
+        "minimum_usd_m": 1000.0
+      }
+    ],
+    "reason": "Base and low must meet the floor in all five years.",
+    "scope": "Conditional model test under stated assumptions; not verified actual company liquidity."
+  },
+  "source_readiness": {
+    "status": "NOT VERIFIED",
+    "blocks_proposal": true,
+    "reason": "Reconciliation evidence is incomplete: expense_da, restructuring, financing_availability.",
+    "snapshot_hashes_match": true
+  },
+  "reviewed_input_hashes_match": true,
+  "shared_input": {
+    "name": "Forecast year-end cash and minimum-cash result, base and low",
+    "source": "corporate/data/historical/verified.json; corporate/data/assumptions/approved.json; evidence/starbucks-source-ledger.md (S-001, S-010)",
+    "source_period": "FY2025 historical base; FY2026 Q3 financing evidence; corporate information cutoff 2026-10-19T16:00:00-04:00",
+    "units": "USD millions; fiscal-year-end cash and minimum floor; pass/fail flag",
+    "transformation": "Reconciled three-statement model forecasts cash after capped financing; each base and low year is compared with the student-selected floor. Any failed year blocks the proposed position.",
+    "decision_effect": "Blocks proposed allocation",
+    "qualification": "The corporate gate tests the stated model cases, not actual liquidity. Restructuring timing, tax treatment, operating cost/D&A allocation and future facility access are scenario assumptions. Source readiness is not independently verified."
+  },
+  "student_assumptions": {
+    "minimum_cash_usd_m": 1000.0,
+    "maximum_revolver_draw_usd_m": 3000.0,
+    "financing_interest_rate": 0.05,
+    "last_new_facility_draw_fiscal_year": 2029,
+    "facility_draw_repayment_fiscal_year": 2030,
+    "restructuring_cash_charge_usd_m": [
+      355.0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "restructuring_noncash_impairment_usd_m": [
+      360.8,
+      0,
+      0,
+      0,
+      0
+    ],
+    "operating_expense_pct_revenue_excluding_separately_modeled_da_and_restructuring": [
+      0.54487097,
+      0.53987097,
+      0.53487097,
+      0.52987097,
+      0.52487097
+    ],
+    "proposal_weight": 0.02,
+    "funding": "Reduce global equity index fund by 2 percentage points",
+    "scenario_overrides": {
+      "base": {},
+      "low": {
+        "revenue_growth": [
+          -0.02,
+          0.0,
+          0.01,
+          0.015,
+          0.02
+        ],
+        "gross_margin": [
+          0.68,
+          0.6825,
+          0.685,
+          0.6875,
+          0.69
+        ],
+        "operating_expense_pct_revenue": [
+          0.55487097,
+          0.54987097,
+          0.54487097,
+          0.53987097,
+          0.53487097
+        ],
+        "capex_pct_revenue": [
+          0.065,
+          0.063,
+          0.061,
+          0.059,
+          0.058
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "name": "Original selected portfolio",
+    "weights": {
+      "Cash": 0.02,
+      "Treasury bills": 0.02,
+      "Treasury 10-year note": 0.1,
+      "Global equity index fund": 0.6,
+      "Investment-grade bond fund": 0.26,
+      "Private real estate fund": 0.0,
+      "Acme Corp bonds": 0.0,
+      "Acme Corp stock": 0.0,
+      "Starbucks common stock": 0.0
+    },
+    "mandate_checks": {
+      "weights_sum": {
+        "status": "PASS",
+        "reason": "100.0%; mandate requires 100.0%."
+      },
+      "long_only": {
+        "status": "PASS",
+        "reason": "Lowest weight is 0.0%; no short sales."
+      },
+      "reserve": {
+        "status": "PASS",
+        "reason": "14.0% reserve-eligible versus 3.0% required for four $0.75m distributions on $100m."
+      },
+      "liquidity": {
+        "status": "PASS",
+        "reason": "Known liquid 100.0%; unknown 0.0%; minimum 90.0% within 5 business days. Unknown is not counted as liquid."
+      },
+      "issuer": {
+        "status": "PASS",
+        "reason": "Direct non-exempt issuer totals: {'Acme Corp': 0.0, 'Starbucks Corporation': 0.0}; maximum 8.0% each."
+      },
+      "derivatives": {
+        "status": "PASS",
+        "reason": "All selected Lab 13 holdings are labeled non-derivative."
+      },
+      "borrowing": {
+        "status": "NOT TESTABLE",
+        "reason": "Portfolio weights cannot establish whether the investor borrowed externally; committee evidence is required."
+      },
+      "turnover": {
+        "status": "NOT TESTABLE",
+        "reason": "No prior approved portfolio was supplied."
+      },
+      "calendar_year_loss": {
+        "status": "NOT TESTABLE",
+        "reason": "The course states a 10% calendar-year loss limit; the proposed measurement and breach process are unapproved, and return, cash-flow and cost evidence is unavailable."
+      }
+    },
+    "planning_metrics": {
+      "status": "PLANNING ESTIMATE",
+      "reason": "Course planning inputs; Cash is proxied by Treasury bills. Net objective cannot be assessed because no cost input is supplied.",
+      "gross_expected_return": 0.0667,
+      "volatility": 0.10148
+    }
+  },
+  "proposal": {
+    "name": "Hypothetical proposed portfolio \u2014 no trade",
+    "weights": {
+      "Cash": 0.02,
+      "Treasury bills": 0.02,
+      "Treasury 10-year note": 0.1,
+      "Global equity index fund": 0.58,
+      "Investment-grade bond fund": 0.26,
+      "Private real estate fund": 0.0,
+      "Acme Corp bonds": 0.0,
+      "Acme Corp stock": 0.0,
+      "Starbucks common stock": 0.02
+    },
+    "mandate_checks": {
+      "weights_sum": {
+        "status": "PASS",
+        "reason": "100.0%; mandate requires 100.0%."
+      },
+      "long_only": {
+        "status": "PASS",
+        "reason": "Lowest weight is 0.0%; no short sales."
+      },
+      "reserve": {
+        "status": "PASS",
+        "reason": "14.0% reserve-eligible versus 3.0% required for four $0.75m distributions on $100m."
+      },
+      "liquidity": {
+        "status": "PASS",
+        "reason": "Known liquid 98.0%; unknown 2.0%; minimum 90.0% within 5 business days. Unknown is not counted as liquid."
+      },
+      "issuer": {
+        "status": "PASS",
+        "reason": "Direct non-exempt issuer totals: {'Acme Corp': 0.0, 'Starbucks Corporation': 0.02}; maximum 8.0% each."
+      },
+      "derivatives": {
+        "status": "PASS",
+        "reason": "All selected Lab 13 holdings are labeled non-derivative."
+      },
+      "borrowing": {
+        "status": "NOT TESTABLE",
+        "reason": "Portfolio weights cannot establish whether the investor borrowed externally; committee evidence is required."
+      },
+      "turnover": {
+        "status": "NOT TESTABLE",
+        "reason": "No prior approved portfolio was supplied."
+      },
+      "calendar_year_loss": {
+        "status": "NOT TESTABLE",
+        "reason": "The course states a 10% calendar-year loss limit; the proposed measurement and breach process are unapproved, and return, cash-flow and cost evidence is unavailable."
+      }
+    },
+    "planning_metrics": {
+      "status": "NOT ASSESSED",
+      "reason": "No course return/risk estimate for: Starbucks common stock.",
+      "gross_expected_return": null,
+      "volatility": null
+    }
+  },
+  "benchmark": {
+    "name": "60/40 comparison only",
+    "weights": {
+      "Cash": 0.0,
+      "Treasury bills": 0.0,
+      "Treasury 10-year note": 0.0,
+      "Global equity index fund": 0.6,
+      "Investment-grade bond fund": 0.4,
+      "Private real estate fund": 0.0,
+      "Acme Corp bonds": 0.0,
+      "Acme Corp stock": 0.0,
+      "Starbucks common stock": 0.0
+    },
+    "mandate_checks": {
+      "weights_sum": {
+        "status": "PASS",
+        "reason": "100.0%; mandate requires 100.0%."
+      },
+      "long_only": {
+        "status": "PASS",
+        "reason": "Lowest weight is 0.0%; no short sales."
+      },
+      "reserve": {
+        "status": "FAIL",
+        "reason": "0.0% reserve-eligible versus 3.0% required for four $0.75m distributions on $100m."
+      },
+      "liquidity": {
+        "status": "PASS",
+        "reason": "Known liquid 100.0%; unknown 0.0%; minimum 90.0% within 5 business days. Unknown is not counted as liquid."
+      },
+      "issuer": {
+        "status": "PASS",
+        "reason": "Direct non-exempt issuer totals: {'Acme Corp': 0.0, 'Starbucks Corporation': 0.0}; maximum 8.0% each."
+      },
+      "derivatives": {
+        "status": "PASS",
+        "reason": "All selected Lab 13 holdings are labeled non-derivative."
+      },
+      "borrowing": {
+        "status": "NOT TESTABLE",
+        "reason": "Portfolio weights cannot establish whether the investor borrowed externally; committee evidence is required."
+      },
+      "turnover": {
+        "status": "NOT TESTABLE",
+        "reason": "No prior approved portfolio was supplied."
+      },
+      "calendar_year_loss": {
+        "status": "NOT TESTABLE",
+        "reason": "The course states a 10% calendar-year loss limit; the proposed measurement and breach process are unapproved, and return, cash-flow and cost evidence is unavailable."
+      }
+    },
+    "planning_metrics": {
+      "status": "PLANNING ESTIMATE",
+      "reason": "Course planning inputs; Cash is proxied by Treasury bills. Net objective cannot be assessed because no cost input is supplied.",
+      "gross_expected_return": 0.068,
+      "volatility": 0.104614
+    }
+  },
+  "action": "BLOCK / DEFER PROPOSED ALLOCATION",
+  "action_conditions": "A failed or untestable scenario, unverified source readiness, or failed or untestable mandate check blocks the hypothetical position. Passing checks permit further human review, not an automatic trade.",
+  "reversal_triggers": "Reassess if supported corporate evidence or assumptions change, source conflicts are reconciled, and missing mandate evidence becomes available; re-run all checks and seek committee review.",
+  "system_decision": "DEFER decision use pending renewed AI review, source reconciliation, unresolved mandates, and independent cold review",
+  "limitations": [
+    "Hypothetical position only; no actual trade.",
+    "S4 and S10 unresolved; 60/40 is a comparison benchmark.",
+    "Borrowing, turnover, and S9 remain untestable; CPI and sourced costs are missing.",
+    "SBUX risk and return inputs and five-day redemption evidence are not supplied.",
+    "Price conflict: Yahoo $97.87 versus Financial Times $98.26; no price-dependent conclusion.",
+    "FY2026 restructuring is modeled as a timing/tax scenario; actual payments, production-cost depreciation and future facility availability remain unverified.",
+    "Forecast assumptions are judgments, including a $1,000m cash floor and $3,000m maximum draw.",
+    "Historical snapshot, not current investment advice."
+  ],
+  "ai_review": "A Purdue response for the revised financial evidence is recorded and passes the structural status guard; human challenge, evidence check and disposition remain incomplete. System use remains deferred."
+}

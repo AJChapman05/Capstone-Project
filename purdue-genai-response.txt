@@ -1,0 +1,14 @@
+{
+  "claims": [
+    {
+      "evidence_id": "corporate_gate",
+      "observed_status": "NOT TESTABLE"
+    },
+    {
+      "evidence_id": "issuer_check",
+      "observed_status": "PASS"
+    }
+  ],
+  "finding": "A material omission exists because pre-cutoff restructuring charges, operating expense/D&A calibration, and facility availability are not reconciled to the forecast. This matters because the lack of reconciliation undermines the reliability of the forecast assumptions and the overall integrity of the financial modeling.",
+  "question": "Can the restructuring charges and operating expense calibrations be reconciled to the forecast to ensure the validity of the underlying assumptions?"
+}

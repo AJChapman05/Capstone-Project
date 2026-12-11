@@ -1,0 +1,26 @@
+capstone
+start: 2026-12-07T17:44:37-05:00
+end: 2026-12-07T17:44:37-05:00
+command: /Users/ajchapman/ai-finance-fin43900/project-2-investment-management/.venv/bin/python -m pytest -q -p no:cacheprovider tests
+exit: 0
+......                                                                   [100%]
+6 passed in 0.25s
+
+corporate
+start: 2026-12-07T17:44:37-05:00
+end: 2026-12-07T17:44:37-05:00
+command: python3 -m unittest discover -s tests
+exit: 0
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.032s
+
+OK
+
+investment
+start: 2026-12-07T17:44:37-05:00
+end: 2026-12-07T17:44:38-05:00
+command: /Users/ajchapman/ai-finance-fin43900/project-2-investment-management/.venv/bin/python -m pytest -q -p no:cacheprovider tests
+exit: 0
+..........                                                               [100%]
+10 passed in 0.02s

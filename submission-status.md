@@ -1,0 +1,11 @@
+# Submission status — package not ready
+
+The local capstone package now contains the current README, runnable app and integrated model, source/reconciliation records, decision memo, validation record, launch-post draft, AI review evidence, and three video script drafts. The current Purdue GenAI response passed the structural guard; Codex's source-based challenge, evidence checked, and recommended disposition are recorded. I conditionally confirmed that challenge and recommendation, subject to the evidence. This completes the AI review record for committee consideration; system use remains DEFER because source readiness is NOT VERIFIED and mandate evidence is incomplete.
+
+I documented the locked changed-input run locally. I added my AI-off authorship clarification after the pre-run commit; the prediction text and original commit were not changed. The revised results and clarification have not been published with the final package.
+
+Before submission, I still need to: review and approve the written package; optionally review the launch-post draft (publishing is not required); record three face-on-camera YouTube videos within 6/10/8-minute limits, with Video 3 opening on the live app; check captions/transcripts and add links, titles, durations, timestamps and access checks; publish the final repository and complete the frozen-file manifest; attach the same required Markdown files to Brightspace; and arrange an independent-person or different-machine cold review. A clean Python 3.12 run on this machine is recorded in `cold-run-status.md`; it is not an independent cold review.
+
+The supplied assignment and checklist say not to submit Editions A or B and to skip the research-evolution item. The separate analytic rubric was not supplied. The repository has only the previously published pre-run prediction; the current runnable package remains local. I must not treat the old repository commit as the frozen final package.
+
+My publication plan: create or update a dedicated capstone repository from this folder, stage only the reviewed source, evidence, tests, docs, dependency file and visible output, inspect staged files for secrets and unrelated data, then verify repository and unlisted-video access. I will not push the enclosing course repository as a shortcut.
