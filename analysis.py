@@ -1,524 +1,415 @@
-"""Transparent five-year three-statement forecast engine for verified local inputs."""
+"""Transparent Project 2 portfolio engine.
+
+All material calculations are here.  The Streamlit app only renders the
+frozen JSON written by this module.
+"""
 from __future__ import annotations
 
-import argparse
-from copy import deepcopy
+import csv
 import json
+from datetime import date
+from math import sqrt
 from pathlib import Path
-import subprocess
 from typing import Any
 
-FORECAST_YEARS = 5
-TOLERANCE = 1e-6
 
+ROOT = Path(__file__).parent
+DATA_PATH = ROOT / "data" / "point_in_time_baa.csv"
+TRAINING_COST_PATH = ROOT / "data" / "transaction_cost_training_input.csv"
+VISIBLE_OUTPUT_PATH = ROOT / "visible_output.json"
+STRESS_OUTPUT_PATH = ROOT / "stress_output.json"
 
-class ModelValidationError(ValueError):
-    """Raised when a verified input or a reconciliation is invalid."""
-
-
-def _number(value: Any, label: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ModelValidationError(f"{label} must be numeric; received {value!r}.")
-    return float(value)
-
-
-def _required(mapping: dict[str, Any], key: str, label: str) -> float:
-    if key not in mapping:
-        raise ModelValidationError(f"Missing required input: {label}.")
-    return _number(mapping[key], label)
-
-
-def _close(actual: float, expected: float, label: str) -> None:
-    if abs(actual - expected) > TOLERANCE:
-        raise ModelValidationError(f"Reconciliation failed: {label}. Expected {expected:.6f}; got {actual:.6f}.")
-
-
-def _series(assumptions: dict[str, Any], key: str) -> list[float]:
-    values = assumptions.get(key)
-    if not isinstance(values, list) or len(values) != FORECAST_YEARS:
-        raise ModelValidationError(f"Assumption '{key}' must contain exactly five values.")
-    return [_number(value, f"assumptions.{key}[{i}]") for i, value in enumerate(values)]
-
-
-def _nested_series(mapping: dict[str, Any], key: str, label: str) -> list[float]:
-    values = mapping.get(key)
-    if not isinstance(values, list) or len(values) != FORECAST_YEARS:
-        raise ModelValidationError(f"{label}.{key} must contain exactly five values.")
-    return [_number(value, f"{label}.{key}[{i}]") for i, value in enumerate(values)]
-
-
-def _operating_driver_setup(historical: dict[str, Any], assumptions: dict[str, Any]) -> dict[str, Any] | None:
-    """Validate optional causal revenue drivers without inferring missing operating data."""
-    drivers = assumptions.get("operating_drivers")
-    if drivers is None:
-        return None
-    if not isinstance(drivers, dict):
-        raise ModelValidationError("operating_drivers must be an object when supplied.")
-    if drivers.get("enabled") is False:
-        return None
-    components = historical.get("revenue_components")
-    if not isinstance(components, dict):
-        raise ModelValidationError("Operating-driver mode requires historical.revenue_components.")
-    names = ("company_operated", "licensed", "other")
-    values = {name: _required(components, name, f"historical.revenue_components.{name}") for name in names}
-    _close(sum(values.values()), _required(historical["income_statement"], "revenue", "historical revenue"), "base-year revenue components = reported revenue")
-    company = drivers.get("company_operated")
-    if not isinstance(company, dict):
-        raise ModelValidationError("operating_drivers.company_operated is required.")
-    setup = {
-        "company_operated": {key: _nested_series(company, key, "operating_drivers.company_operated") for key in ("transaction_growth", "average_ticket_growth", "net_store_growth")},
-        "licensed_revenue_growth": _nested_series(drivers, "licensed_revenue_growth", "operating_drivers"),
-        "other_revenue_growth": _nested_series(drivers, "other_revenue_growth", "operating_drivers"),
-    }
-    geographic_mix = drivers.get("geographic_mix")
-    if geographic_mix is not None:
-        if not isinstance(geographic_mix, dict) or not geographic_mix:
-            raise ModelValidationError("operating_drivers.geographic_mix must be a non-empty object when supplied.")
-        setup["geographic_mix"] = {name: _nested_series(geographic_mix, name, "operating_drivers.geographic_mix") for name in geographic_mix}
-        for i in range(FORECAST_YEARS):
-            _close(sum(weights[i] for weights in setup["geographic_mix"].values()), 1.0, f"geographic mix weights in forecast year {i + 1}")
-    return setup
-
-
-def _driver_revenue(prior_components: dict[str, float], setup: dict[str, Any], year: int) -> tuple[float, dict[str, Any]]:
-    """Build revenue from transaction, ticket, store, and revenue-channel drivers."""
-    company = setup["company_operated"]
-    transaction_growth = company["transaction_growth"][year]
-    ticket_growth = company["average_ticket_growth"][year]
-    store_growth = company["net_store_growth"][year]
-    comparable_sales_growth = (1 + transaction_growth) * (1 + ticket_growth) - 1
-    components = {
-        "company_operated": prior_components["company_operated"] * (1 + comparable_sales_growth) * (1 + store_growth),
-        "licensed": prior_components["licensed"] * (1 + setup["licensed_revenue_growth"][year]),
-        "other": prior_components["other"] * (1 + setup["other_revenue_growth"][year]),
-    }
-    return sum(components.values()), {
-        "revenue_components": components,
-        "comparable_transaction_growth": transaction_growth,
-        "average_ticket_growth": ticket_growth,
-        "comparable_sales_growth": comparable_sales_growth,
-        "net_company_operated_store_growth": store_growth,
-        "company_operated_revenue_mix": components["company_operated"] / sum(components.values()),
-        "licensed_revenue_mix": components["licensed"] / sum(components.values()),
-    }
-
-
-def validate_base_year(historical: dict[str, Any]) -> None:
-    """Check supplied base-year income statement, balance sheet, and cash-flow inputs."""
-    income = historical.get("income_statement")
-    balance = historical.get("balance_sheet")
-    cash_flow = historical.get("cash_flow")
-    if not all(isinstance(section, dict) for section in (income, balance, cash_flow)):
-        raise ModelValidationError("Historical input requires income_statement, balance_sheet, and cash_flow objects.")
-    revenue = _required(income, "revenue", "historical.income_statement.revenue")
-    cogs = _required(income, "cost_of_sales", "historical.income_statement.cost_of_sales")
-    opex = _required(income, "operating_expenses", "historical.income_statement.operating_expenses")
-    interest = _required(income, "interest_expense", "historical.income_statement.interest_expense")
-    taxes = _required(income, "income_tax_expense", "historical.income_statement.income_tax_expense")
-    non_operating = _required(income, "non_operating_income_expense", "historical.income_statement.non_operating_income_expense")
-    net_income = _required(income, "net_income", "historical.income_statement.net_income")
-    _close(revenue - cogs - opex - interest + non_operating - taxes, net_income, "base-year income statement net income")
-    assets = sum(_required(balance, key, f"historical.balance_sheet.{key}") for key in (
-        "cash", "short_term_investments", "accounts_receivable", "inventory", "other_current_assets", "net_ppe", "other_noncurrent_assets"))
-    liabilities = sum(_required(balance, key, f"historical.balance_sheet.{key}") for key in (
-        "accounts_payable", "accrued_liabilities", "other_liabilities", "total_debt"))
-    _close(assets, liabilities + _required(balance, "equity", "historical.balance_sheet.equity"), "base-year assets = liabilities + equity")
-    _close(_required(cash_flow, "net_income", "historical.cash_flow.net_income"), net_income, "base-year cash-flow net income = income-statement net_income")
-    _close(_required(cash_flow, "ending_cash", "historical.cash_flow.ending_cash"), _required(balance, "cash", "historical.balance_sheet.cash"), "base-year ending cash = balance-sheet cash")
-
-
-def _validate_forecast(year: dict[str, Any]) -> None:
-    balance, cash_flow = year["balance_sheet"], year["cash_flow"]
-    assets = sum(balance[key] for key in ("cash", "short_term_investments", "accounts_receivable", "inventory", "other_current_assets", "net_ppe", "other_noncurrent_assets"))
-    liabilities = sum(balance[key] for key in ("accounts_payable", "accrued_liabilities", "other_liabilities", "total_debt"))
-    _close(assets, liabilities + balance["equity"], f"{year['year']} assets = liabilities + equity")
-    _close(cash_flow["ending_cash"], balance["cash"], f"{year['year']} ending cash = balance-sheet cash")
-
-
-def _valuation_inputs(assumptions: dict[str, Any]) -> dict[str, float]:
-    """Require explicit, traceable valuation inputs; no claims are inferred silently."""
-    valuation = assumptions.get("valuation")
-    if not isinstance(valuation, dict):
-        raise ModelValidationError("Missing assumptions.valuation object.")
-    required = (
-        "wacc", "terminal_growth", "cash", "short_term_investments", "debt", "lease_obligations",
-        "noncontrolling_interest", "other_material_claims", "other_non_operating_assets", "common_shares_outstanding",
-    )
-    values = {key: _required(valuation, key, f"assumptions.valuation.{key}") for key in required}
-    if values["common_shares_outstanding"] <= 0:
-        raise ModelValidationError("assumptions.valuation.common_shares_outstanding must be greater than zero.")
-    if values["wacc"] <= values["terminal_growth"]:
-        raise ModelValidationError("WACC must be greater than terminal growth for a stable-growth terminal value.")
-    return values
-
-
-def _financing_policy(assumptions: dict[str, Any]) -> dict[str, float] | None:
-    """Validate an explicit liquidity backstop; never infer financing silently."""
-    policy = assumptions.get("financing_policy")
-    if policy is None:
-        return None
-    if not isinstance(policy, dict):
-        raise ModelValidationError("financing_policy must be an object when supplied.")
-    required = ("minimum_cash", "maximum_revolver_draw", "interest_rate")
-    values = {key: _required(policy, key, f"financing_policy.{key}") for key in required}
-    if values["minimum_cash"] < 0 or values["maximum_revolver_draw"] < 0 or values["interest_rate"] < 0:
-        raise ModelValidationError("financing_policy values must be non-negative.")
-    if policy.get("interest_starts_next_year") is not True:
-        raise ModelValidationError("financing_policy.interest_starts_next_year must be true.")
-    return values
-
-
-def _dcf_from_forecast(forecast_years: list[dict[str, Any]], valuation: dict[str, float]) -> dict[str, Any]:
-    """Calculate an FCFF DCF from the reconciled pro-forma, without changing its statements."""
-    fcff_rows: list[dict[str, float]] = []
-    present_value_fcff = 0.0
-    for period, year in enumerate(forecast_years, start=1):
-        income, cash_flow = year["income_statement"], year["cash_flow"]
-        ebit = income["operating_income"]
-        depreciation = cash_flow["depreciation"]
-        # EBIT is calculated after the explicit forecast income-statement D&A.
-        # Cash taxes use the reconciled statement tax convention; the same
-        # income-statement D&A is added back once in FCFF. Cash-flow D&A is
-        # kept only as the statement's non-cash addback and must not be doubled.
-        effective_tax_rate = income["income_tax_expense"] / income["pretax_income"] if income["pretax_income"] else 0.0
-        cash_taxes = ebit * effective_tax_rate
-        fcff = ebit - cash_taxes + depreciation - cash_flow["capex"] - cash_flow["change_in_nwc"]
-        discount_factor = 1 / (1 + valuation["wacc"]) ** period
-        pv_fcff = fcff * discount_factor
-        present_value_fcff += pv_fcff
-        fcff_rows.append({
-            "year": year["year"], "ebit": ebit, "cash_taxes": cash_taxes,
-            "depreciation": depreciation, "capex": cash_flow["capex"],
-            "change_in_nwc": cash_flow["change_in_nwc"], "fcff": fcff,
-            "discount_factor": discount_factor, "present_value_fcff": pv_fcff,
-        })
-    terminal_fcff = fcff_rows[-1]["fcff"] * (1 + valuation["terminal_growth"])
-    terminal_value = terminal_fcff / (valuation["wacc"] - valuation["terminal_growth"])
-    present_value_terminal = terminal_value * fcff_rows[-1]["discount_factor"]
-    enterprise_value = present_value_fcff + present_value_terminal
-    if enterprise_value == 0:
-        raise ModelValidationError("Enterprise value is zero; terminal-value share cannot be calculated.")
-    equity_value = (
-        enterprise_value + valuation["cash"] + valuation["short_term_investments"] + valuation["other_non_operating_assets"]
-        - valuation["debt"] - valuation["lease_obligations"] - valuation["noncontrolling_interest"] - valuation["other_material_claims"]
-    )
-    return {
-        "fcff_forecast": fcff_rows,
-        "wacc": valuation["wacc"], "terminal_growth": valuation["terminal_growth"],
-        "terminal_fcff": terminal_fcff, "terminal_value": terminal_value,
-        "present_value_fcff": present_value_fcff, "present_value_terminal": present_value_terminal,
-        "enterprise_value": enterprise_value,
-        "terminal_value_share_of_enterprise_value": present_value_terminal / enterprise_value,
-        "enterprise_to_equity_bridge": {
-            "enterprise_value": enterprise_value, "cash": valuation["cash"],
-            "short_term_investments": valuation["short_term_investments"],
-            "other_non_operating_assets": valuation["other_non_operating_assets"],
-            "debt": valuation["debt"], "lease_obligations": valuation["lease_obligations"], "noncontrolling_interest": valuation["noncontrolling_interest"],
-            "other_material_claims": valuation["other_material_claims"], "equity_value": equity_value,
-            "common_shares_outstanding": valuation["common_shares_outstanding"], "implied_value_per_common_share": equity_value / valuation["common_shares_outstanding"],
-        },
-        "material_inputs": {"valuation": valuation},
-    }
-
-
-def _validate_dcf_sensitivities(forecast_years: list[dict[str, Any]], valuation: dict[str, float], base_value: float) -> dict[str, bool]:
-    """Fail if the standard DCF monotonicity relationships do not hold."""
-    gap = valuation["wacc"] - valuation["terminal_growth"]
-    bump = min(0.01, gap / 4)
-    higher_wacc = dict(valuation, wacc=valuation["wacc"] + bump)
-    higher_growth = dict(valuation, terminal_growth=valuation["terminal_growth"] + bump)
-    if _dcf_from_forecast(forecast_years, higher_wacc)["enterprise_value"] >= base_value:
-        raise ModelValidationError("DCF sensitivity failed: enterprise value must decline when WACC rises.")
-    if _dcf_from_forecast(forecast_years, higher_growth)["enterprise_value"] <= base_value:
-        raise ModelValidationError("DCF sensitivity failed: enterprise value must rise when terminal growth rises.")
-    return {"higher_wacc_reduces_enterprise_value": True, "higher_terminal_growth_increases_enterprise_value": True}
-
-
-CAUSAL_DRIVERS = {
-    "revenue_growth", "gross_margin", "operating_expense_pct_revenue",
-    "operating_drivers",
-    "accounts_receivable_pct_revenue", "inventory_pct_cost_of_sales",
-    "other_current_assets_pct_revenue", "accounts_payable_pct_cost_of_sales",
-    "accrued_liabilities_pct_operating_expenses", "capex_pct_revenue",
-    "depreciation_pct_beginning_net_ppe", "net_debt_issuance", "dividends",
+# Facts transcribed from the course's actual Lab 13 checker (mandate.py).
+HOLDINGS: dict[str, dict[str, Any]] = {
+    "Cash": {"issuer": "none", "days": 0, "reserve": True, "exempt": True, "derivative": False},
+    "Treasury bills": {"issuer": "U.S. Treasury", "days": 1, "reserve": True, "exempt": True, "derivative": False},
+    "Treasury 10-year note": {"issuer": "U.S. Treasury", "days": 1, "reserve": True, "exempt": True, "derivative": False},
+    "Global equity index fund": {"issuer": "diversified fund", "days": 2, "reserve": False, "exempt": True, "derivative": False},
+    "Investment-grade bond fund": {"issuer": "diversified fund", "days": 3, "reserve": False, "exempt": True, "derivative": False},
+    "Private real estate fund": {"issuer": "diversified fund", "days": 90, "reserve": False, "exempt": True, "derivative": False},
+    "Acme Corp bonds": {"issuer": "Acme Corp", "days": 4, "reserve": False, "exempt": False, "derivative": False},
+    "Acme Corp stock": {"issuer": "Acme Corp", "days": 1, "reserve": False, "exempt": False, "derivative": False},
+    # Capstone proposal: no redemption-time evidence has been established.
+    "Starbucks common stock": {"issuer": "Starbucks Corporation", "days": None, "reserve": False, "exempt": False, "derivative": False},
 }
+UNIVERSE = tuple(HOLDINGS)
+
+# Course planning estimates from portfolio.py.  Cash uses the Treasury-bill
+# proxy as a disclosed student judgment; no cash-specific return series exists.
+SLEEVES = {
+    "Treasury bills": {"expected_return": 0.035, "volatility": 0.005},
+    "Treasury 10-year note": {"expected_return": 0.043, "volatility": 0.070},
+    "Investment-grade bond fund": {"expected_return": 0.050, "volatility": 0.060},
+    "Global equity index fund": {"expected_return": 0.080, "volatility": 0.160},
+}
+CORRELATIONS = {
+    "Treasury bills": {"Treasury bills": 1.00, "Treasury 10-year note": 0.10, "Investment-grade bond fund": 0.05, "Global equity index fund": 0.00},
+    "Treasury 10-year note": {"Treasury bills": 0.10, "Treasury 10-year note": 1.00, "Investment-grade bond fund": 0.80, "Global equity index fund": -0.10},
+    "Investment-grade bond fund": {"Treasury bills": 0.05, "Treasury 10-year note": 0.80, "Investment-grade bond fund": 1.00, "Global equity index fund": 0.25},
+    "Global equity index fund": {"Treasury bills": 0.00, "Treasury 10-year note": -0.10, "Investment-grade bond fund": 0.25, "Global equity index fund": 1.00},
+}
+RETURN_PROXY = {"Cash": "Treasury bills"}
+
+RESERVE_MINIMUM = 0.03  # 4 x $0.75m / $100m
+LIQUIDITY_MINIMUM = 0.90
+ISSUER_MAXIMUM = 0.08
+LIQUIDITY_DAYS = 5
+SIGNAL_DECISION_DATE = date(2026, 10, 2)  # next day after documented Sept. release
 
 
-def _apply_overrides(assumptions: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
-    """Copy only explicitly provided, approved scenario values into assumptions."""
-    if not isinstance(overrides, dict):
-        raise ModelValidationError("Scenario overrides must be an object.")
-    result = deepcopy(assumptions)
-    for key, value in overrides.items():
-        if key == "valuation":
-            if not isinstance(value, dict):
-                raise ModelValidationError("Scenario valuation override must be an object.")
-            result["valuation"] = dict(result.get("valuation", {}), **value)
-        elif key in result:
-            result[key] = value
-        else:
-            raise ModelValidationError(f"Scenario override is not an approved assumption: {key}.")
-    return result
+def check(condition: bool | None, reason: str) -> dict[str, str]:
+    return {"status": "PASS" if condition is True else "FAIL" if condition is False else "NOT TESTABLE", "reason": reason}
 
 
-def _scenario_summary(result: dict[str, Any]) -> dict[str, float]:
-    final = result["forecast_years"][-1]
-    dcf = result["dcf"]
+def validate_weights(weights: dict[str, float]) -> None:
+    if set(weights) != set(UNIVERSE):
+        missing, extra = set(UNIVERSE) - set(weights), set(weights) - set(UNIVERSE)
+        raise ValueError(f"Weights must name exactly the Lab 13 universe; missing={sorted(missing)}, extra={sorted(extra)}")
+    if any(not isinstance(value, (int, float)) for value in weights.values()):
+        raise ValueError("All weights must be numeric.")
+
+
+def equal_weight() -> dict[str, float]:
+    return {holding: (0.0 if holding == "Starbucks common stock" else 1 / 8) for holding in UNIVERSE}
+
+
+def benchmark_6040() -> dict[str, float]:
+    return {holding: 0.60 if holding == "Global equity index fund" else 0.40 if holding == "Investment-grade bond fund" else 0.0 for holding in UNIVERSE}
+
+
+def candidate_a() -> dict[str, float]:
+    # Actual Lab 13 Candidate A, converted from percent to decimal weights.
+    values = (0.02, 0.02, 0.10, 0.60, 0.26, 0.0, 0.0, 0.0, 0.0)
+    return dict(zip(UNIVERSE, values))
+
+
+def candidate_d() -> dict[str, float]:
+    values = (0.03, 0.0, 0.0, 0.0, 0.97, 0.0, 0.0, 0.0, 0.0)
+    return dict(zip(UNIVERSE, values))
+
+
+def load_baa_asof(decision_date: date) -> list[dict[str, Any]]:
+    """Use only values published strictly before the decision date.
+
+    The strict rule implements the data card's conservative next-decision-day
+    treatment when a release time is unknown.
+    """
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"Missing point-in-time source file: {DATA_PATH}")
+    rows: list[dict[str, Any]] = []
+    with DATA_PATH.open(newline="", encoding="utf-8") as stream:
+        for raw in csv.DictReader(stream):
+            required = {"observation_date", "value_percent", "available_on", "source"}
+            if set(raw) != required:
+                raise ValueError("BAA data has invalid columns.")
+            try:
+                available_on = date.fromisoformat(raw["available_on"])
+                observation_date = date.fromisoformat(raw["observation_date"])
+                value = float(raw["value_percent"])
+            except (TypeError, ValueError) as error:
+                raise ValueError("BAA data has invalid date or value.") from error
+            if value <= 0:
+                raise ValueError("BAA yield must be positive.")
+            if available_on < observation_date:
+                raise ValueError("BAA availability cannot precede its observation date.")
+            if available_on < decision_date:
+                rows.append({"observation_date": observation_date, "available_on": available_on, "value_percent": value, "source": raw["source"]})
+    rows.sort(key=lambda row: row["observation_date"])
+    if len(rows) < 2:
+        raise ValueError("At least two point-in-time BAA observations are required for the signal.")
+    return rows
+
+
+def baa_signal(decision_date: date = SIGNAL_DECISION_DATE, window_observations: int | None = None) -> dict[str, Any]:
+    rows = load_baa_asof(decision_date)
+    if window_observations is not None:
+        if window_observations < 2:
+            raise ValueError("Signal window must contain at least two observations.")
+        rows = rows[-window_observations:]
+        if len(rows) < 2:
+            raise ValueError("Signal window has fewer than two usable observations.")
+    first, latest = rows[0], rows[-1]
+    change_bps = round((latest["value_percent"] - first["value_percent"]) * 100, 1)
     return {
-        "year_5_operating_income": final["income_statement"]["operating_income"],
-        "year_5_fcff": dcf["fcff_forecast"][-1]["fcff"],
-        "enterprise_value": dcf["enterprise_value"],
-        "terminal_value_share": dcf["terminal_value_share_of_enterprise_value"],
-        "implied_value_per_common_share": dcf["enterprise_to_equity_bridge"]["implied_value_per_common_share"],
-        "minimum_cash_requirement_met": result["checks"]["minimum_cash_requirement_met"],
+        "decision_date": decision_date.isoformat(),
+        "first_observation": first["observation_date"].isoformat(),
+        "latest_observation": latest["observation_date"].isoformat(),
+        "first_yield_percent": first["value_percent"],
+        "latest_yield_percent": latest["value_percent"],
+        "change_bps": change_bps,
+        "state": "BAA yield increased" if change_bps > 0 else "BAA yield decreased or unchanged",
     }
 
 
-def _market_implied_terminal_growth(dcf: dict[str, Any], market_ev: float) -> float:
-    """Solve the constant terminal-growth rate implied by an explicit market EV input."""
-    pv_terminal = market_ev - dcf["present_value_fcff"]
-    discount_factor = dcf["fcff_forecast"][-1]["discount_factor"]
-    terminal_value = pv_terminal / discount_factor
-    terminal_fcff_base = dcf["fcff_forecast"][-1]["fcff"]
-    denominator = terminal_value + terminal_fcff_base
-    if terminal_value <= 0 or denominator == 0:
-        raise ModelValidationError("Market-implied terminal growth cannot be solved from the supplied market enterprise value.")
-    return (terminal_value * dcf["wacc"] - terminal_fcff_base) / denominator
+def constrained_portfolio(signal: dict[str, Any]) -> tuple[dict[str, float], str]:
+    # Student judgment, not a source fact: when BAA rises, prefer A to D because
+    # A has 14% Treasury/cash reserve and only 26% in the IG fund; D has 97% IG.
+    if signal["change_bps"] > 0:
+        return candidate_a(), "Candidate A selected after a positive BAA change; D remains an alternative coded-rule pass, not a suitability conclusion."
+    return candidate_d(), "Candidate D selected only by the stated signal rule; it still needs a committee suitability judgment."
 
 
-def build_decision_analysis(historical: dict[str, Any], assumptions: dict[str, Any], base_result: dict[str, Any]) -> dict[str, Any]:
-    """Build only user-specified low/base/high cases and one-at-a-time driver tests."""
-    config = assumptions.get("decision_analysis")
-    if not isinstance(config, dict):
-        raise ModelValidationError("Missing assumptions.decision_analysis object for cases and sensitivities.")
-    cases = config.get("cases")
-    if not isinstance(cases, dict) or set(cases) != {"low", "base", "high"}:
-        raise ModelValidationError("decision_analysis.cases must contain exactly low, base, and high.")
-    case_results: dict[str, dict[str, float]] = {}
-    for name, definition in cases.items():
-        if not isinstance(definition, dict):
-            raise ModelValidationError(f"Case '{name}' must be an object.")
-        overrides = definition.get("overrides", {})
-        if name in {"low", "high"} and not (set(overrides) & CAUSAL_DRIVERS):
-            raise ModelValidationError(f"Case '{name}' must change at least one causal operating driver, not only valuation inputs.")
-        scenario = _apply_overrides(assumptions, overrides)
-        scenario.pop("decision_analysis", None)
-        case_results[name] = _scenario_summary(run_analysis(historical, scenario, _include_decision_analysis=False))
-
-    tests = config.get("one_at_a_time")
-    if not isinstance(tests, list) or not tests:
-        raise ModelValidationError("decision_analysis.one_at_a_time must contain approved driver tests.")
-    sensitivity_rows = []
-    for test in tests:
-        if not isinstance(test, dict) or test.get("driver") not in CAUSAL_DRIVERS:
-            raise ModelValidationError("Each one-at-a-time test must name a causal operating driver.")
-        driver = test["driver"]
-        if "low" not in test or "high" not in test:
-            raise ModelValidationError(f"One-at-a-time test for {driver} requires low and high values.")
-        low_assumptions = _apply_overrides(assumptions, {driver: test["low"]})
-        high_assumptions = _apply_overrides(assumptions, {driver: test["high"]})
-        low_assumptions.pop("decision_analysis", None)
-        high_assumptions.pop("decision_analysis", None)
-        low_result = _scenario_summary(run_analysis(historical, low_assumptions, _include_decision_analysis=False))
-        high_result = _scenario_summary(run_analysis(historical, high_assumptions, _include_decision_analysis=False))
-        sensitivity_rows.append({"driver": driver, "low": low_result, "high": high_result, "per_share_range": high_result["implied_value_per_common_share"] - low_result["implied_value_per_common_share"]})
-    sensitivity_rows.sort(key=lambda row: abs(row["per_share_range"]), reverse=True)
-
-    wacc_values = config.get("wacc_values")
-    growth_values = config.get("terminal_growth_values")
-    if not (isinstance(wacc_values, list) and isinstance(growth_values, list) and wacc_values and growth_values):
-        raise ModelValidationError("Provide non-empty decision_analysis.wacc_values and terminal_growth_values.")
-    matrix = []
-    for wacc in wacc_values:
-        for growth in growth_values:
-            scenario = _apply_overrides(assumptions, {"valuation": {"wacc": wacc, "terminal_growth": growth}})
-            scenario.pop("decision_analysis", None)
-            result = run_analysis(historical, scenario, _include_decision_analysis=False)
-            matrix.append({"wacc": wacc, "terminal_growth": growth, **_scenario_summary(result)})
-    market_ev = _number(config.get("market_implied_enterprise_value"), "decision_analysis.market_implied_enterprise_value")
-    return {
-        "cases": case_results, "wacc_terminal_growth_sensitivity": matrix,
-        "one_at_a_time_sensitivities": sensitivity_rows,
-        "driver_ranking_qualification": "Ranking reflects only the approved tested ranges; it is not a probability ranking.",
-        "market_implied_expectation": {"market_implied_enterprise_value": market_ev, "implied_terminal_growth": _market_implied_terminal_growth(base_result["dcf"], market_ev)},
-        "multiples_vs_dcf_note": "DCF and multiples can disagree because they use different forecasts, discount rates, terminal assumptions, peer selection, capital-structure adjustments, timing conventions, and market pricing. Investigate the traceable inputs rather than force convergence.",
-    }
+def issuer_weight(weights: dict[str, float], issuer: str) -> float:
+    return sum(weights[name] for name, details in HOLDINGS.items() if not details["exempt"] and details["issuer"] == issuer)
 
 
-def run_analysis(historical: dict[str, Any], assumptions: dict[str, Any], _include_decision_analysis: bool = True) -> dict[str, Any]:
-    """Produce five reconciled forecasts; all inputs must be verified before this call."""
-    validate_base_year(historical)
-    if not isinstance(assumptions, dict):
-        raise ModelValidationError("Assumptions must be an object.")
-    driver_setup = _operating_driver_setup(historical, assumptions)
-    financing_policy = _financing_policy(assumptions)
-    required_series = (
-        "gross_margin", "operating_expense_pct_revenue", "interest_expense", "non_operating_income_expense", "tax_rate",
-        "accounts_receivable_pct_revenue", "inventory_pct_cost_of_sales", "other_current_assets_pct_revenue",
-        "accounts_payable_pct_cost_of_sales", "accrued_liabilities_pct_operating_expenses", "capex_pct_revenue",
-        "depreciation_pct_beginning_net_ppe", "short_term_investments", "other_noncurrent_assets", "other_liabilities", "net_debt_issuance", "dividends",
-    )
-    s = {key: _series(assumptions, key) for key in required_series}
-    if driver_setup is None:
-        s["revenue_growth"] = _series(assumptions, "revenue_growth")
-    prior, forecasts = historical, []
-    revolver_draw_balance = 0.0
-    base_year = int(_required(historical, "year", "historical.year"))
-    for i in range(FORECAST_YEARS):
-        pi, pb = prior["income_statement"], prior["balance_sheet"]
-        operating_detail: dict[str, Any] | None = None
-        if driver_setup is None:
-            revenue = _required(pi, "revenue", "prior revenue") * (1 + s["revenue_growth"][i])
-        else:
-            prior_components = historical["revenue_components"] if i == 0 else prior["operating_drivers"]["revenue_components"]
-            revenue, operating_detail = _driver_revenue(prior_components, driver_setup, i)
-            if "geographic_mix" in driver_setup:
-                operating_detail["geographic_revenue"] = {name: revenue * weights[i] for name, weights in driver_setup["geographic_mix"].items()}
-        cogs = revenue * (1 - s["gross_margin"][i])
-        opex = revenue * s["operating_expense_pct_revenue"][i]
-        depreciation = _required(pb, "net_ppe", "prior net_ppe") * s["depreciation_pct_beginning_net_ppe"][i]
-        # Forecast operating expenses exclude D&A; D&A is modeled explicitly below.
-        # This is a model convention, not a filing-literal D&A split.
-        operating_income = revenue - cogs - opex - depreciation
-        non_operating = s["non_operating_income_expense"][i]
-        financing_interest = revolver_draw_balance * financing_policy["interest_rate"] if financing_policy else 0.0
-        interest_expense = s["interest_expense"][i] + financing_interest
-        pretax_income = operating_income - interest_expense + non_operating
-        taxes = pretax_income * s["tax_rate"][i]
-        net_income = pretax_income - taxes
-        ar = revenue * s["accounts_receivable_pct_revenue"][i]
-        inventory = cogs * s["inventory_pct_cost_of_sales"][i]
-        oca = revenue * s["other_current_assets_pct_revenue"][i]
-        ap = cogs * s["accounts_payable_pct_cost_of_sales"][i]
-        accrued = opex * s["accrued_liabilities_pct_operating_expenses"][i]
-        capex = revenue * s["capex_pct_revenue"][i]
-        net_ppe = _required(pb, "net_ppe", "prior net_ppe") + capex - depreciation
-        prior_nwc = sum(_required(pb, key, f"prior {key}") for key in ("accounts_receivable", "inventory", "other_current_assets")) - sum(_required(pb, key, f"prior {key}") for key in ("accounts_payable", "accrued_liabilities"))
-        current_nwc = ar + inventory + oca - ap - accrued
-        change_nwc = current_nwc - prior_nwc
-        cfo = net_income + depreciation - change_nwc
-        short_term_investments = s["short_term_investments"][i]
-        change_in_short_term_investments = short_term_investments - _required(pb, "short_term_investments", "prior short-term investments")
-        cfi = -capex - change_in_short_term_investments
-        base_net_debt_issuance = s["net_debt_issuance"][i]
-        preliminary_cash = _required(pb, "cash", "prior cash") + cfo + cfi + base_net_debt_issuance - s["dividends"][i]
-        financing_policy_draw = 0.0
-        if financing_policy:
-            needed_draw = max(0.0, financing_policy["minimum_cash"] - preliminary_cash)
-            remaining_capacity = max(0.0, financing_policy["maximum_revolver_draw"] - revolver_draw_balance)
-            financing_policy_draw = min(needed_draw, remaining_capacity)
-        net_debt_issuance = base_net_debt_issuance + financing_policy_draw
-        cff = net_debt_issuance - s["dividends"][i]
-        ending_cash = preliminary_cash + financing_policy_draw
-        year = {
-            "year": base_year + i + 1,
-            "income_statement": {"revenue": revenue, "cost_of_sales": cogs, "operating_expenses": opex, "income_statement_d_and_a": depreciation, "depreciation": depreciation, "operating_income": operating_income, "interest_expense": interest_expense, "base_interest_expense": s["interest_expense"][i], "financing_policy_interest": financing_interest, "non_operating_income_expense": non_operating, "pretax_income": pretax_income, "income_tax_expense": taxes, "net_income": net_income},
-            "balance_sheet": {"cash": ending_cash, "short_term_investments": short_term_investments, "accounts_receivable": ar, "inventory": inventory, "other_current_assets": oca, "net_ppe": net_ppe, "other_noncurrent_assets": s["other_noncurrent_assets"][i], "accounts_payable": ap, "accrued_liabilities": accrued, "other_liabilities": s["other_liabilities"][i], "total_debt": _required(pb, "total_debt", "prior total_debt") + net_debt_issuance, "equity": _required(pb, "equity", "prior equity") + net_income - s["dividends"][i]},
-            "cash_flow": {"net_income": net_income, "depreciation": depreciation, "change_in_nwc": change_nwc, "cash_from_operations": cfo, "capex": capex, "change_in_short_term_investments": change_in_short_term_investments, "cash_from_investing": cfi, "base_net_debt_issuance": base_net_debt_issuance, "financing_policy_draw": financing_policy_draw, "net_debt_issuance": net_debt_issuance, "dividends": s["dividends"][i], "cash_from_financing": cff, "ending_cash": ending_cash},
-        }
-        if financing_policy:
-            revolver_draw_balance += financing_policy_draw
-            year["financing_policy"] = {
-                "minimum_cash": financing_policy["minimum_cash"],
-                "pre_financing_cash": preliminary_cash,
-                "revolver_draw": financing_policy_draw,
-                "revolver_draw_balance": revolver_draw_balance,
-                "remaining_capacity": financing_policy["maximum_revolver_draw"] - revolver_draw_balance,
-                "minimum_cash_requirement_met": ending_cash >= financing_policy["minimum_cash"] - TOLERANCE,
-            }
-        if operating_detail is not None:
-            year["operating_drivers"] = operating_detail
-        _validate_forecast(year)
-        forecasts.append(year)
-        prior = year
-    valuation = _valuation_inputs(assumptions)
-    dcf = _dcf_from_forecast(forecasts, valuation)
-    dcf["sensitivity_checks"] = _validate_dcf_sensitivities(forecasts, valuation, dcf["enterprise_value"])
-    result = {"base_year": base_year, "forecast_years": forecasts, "dcf": dcf}
-    if financing_policy:
-        result["financing_policy"] = {
-            **financing_policy,
-            "minimum_cash_requirement_met": all(year["financing_policy"]["minimum_cash_requirement_met"] for year in forecasts),
-            "warning": "Ending cash fell below the defined minimum; committed capacity was insufficient." if any(not year["financing_policy"]["minimum_cash_requirement_met"] for year in forecasts) else None,
-        }
+def mandate_checks(weights: dict[str, float], prior_weights: dict[str, float] | None = None, reserve_minimum: float = RESERVE_MINIMUM) -> dict[str, dict[str, str]]:
+    validate_weights(weights)
+    total = sum(weights.values())
+    reserve = sum(weights[name] for name, details in HOLDINGS.items() if details["reserve"])
+    liquid = sum(weights[name] for name, details in HOLDINGS.items() if details["days"] is not None and details["days"] <= LIQUIDITY_DAYS)
+    unknown_liquid = sum(weights[name] for name, details in HOLDINGS.items() if details["days"] is None)
+    issuers = {details["issuer"] for details in HOLDINGS.values() if not details["exempt"]}
+    issuer_totals = {issuer: issuer_weight(weights, issuer) for issuer in sorted(issuers)}
+    if prior_weights is None:
+        turnover = None
     else:
-        result["financing_policy"] = {"minimum_cash_requirement_met": True, "warning": "No minimum-cash policy configured."}
-    result["checks"] = {"minimum_cash_requirement_met": result["financing_policy"]["minimum_cash_requirement_met"]}
-    if isinstance(assumptions.get("reporting"), dict):
-        result["reporting"] = assumptions["reporting"]
-    if _include_decision_analysis:
-        result["decision_analysis"] = build_decision_analysis(historical, assumptions, result)
-    return result
-
-
-def _load_json(path: Path) -> dict[str, Any]:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise ModelValidationError(f"Input file not found: {path}") from exc
-    if not isinstance(value, dict):
-        raise ModelValidationError(f"JSON root must be an object: {path}")
-    return value
-
-
-def build_visible_output(result: dict[str, Any]) -> dict[str, Any]:
-    """Create the reviewable interface contract from computed analysis only."""
-    reporting = result.get("reporting")
-    if not isinstance(reporting, dict):
-        raise ModelValidationError("Cannot freeze output without approved reporting metadata.")
-    required = ("decision_user", "as_of_date", "source_cutoff", "action", "conditions", "reversal_trigger", "limitations", "material_inputs")
-    missing = [key for key in required if key not in reporting]
-    if missing:
-        raise ModelValidationError(f"Cannot freeze output; reporting metadata is missing: {', '.join(missing)}.")
-    dcf = result["dcf"]
-    bridge = dcf["enterprise_to_equity_bridge"]
-    cases = result.get("decision_analysis", {}).get("cases", {})
-    if not all(name in cases for name in ("low", "base", "high")):
-        raise ModelValidationError("Cannot freeze output without validated low/base/high cases.")
-    try:
-        version = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=Path(__file__).parent, text=True).strip()
-        dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=Path(__file__).parent, text=True).strip()
-        if dirty:
-            version = f"{version}-dirty"
-    except (OSError, subprocess.CalledProcessError):
-        version = "unavailable — record manually after resolving repository state"
+        validate_weights(prior_weights)
+        turnover = 0.5 * sum(abs(weights[name] - prior_weights[name]) for name in UNIVERSE)
     return {
-        "decision_user": reporting["decision_user"], "as_of_date": reporting["as_of_date"],
-        "source_cutoff": reporting["source_cutoff"], "action": reporting["action"],
-        "conditions": reporting["conditions"], "reversal_trigger": reporting["reversal_trigger"],
-        "limitations": reporting["limitations"], "material_inputs": reporting["material_inputs"],
-        "valuation_range_per_common_share": {name: cases[name]["implied_value_per_common_share"] for name in ("low", "base", "high")},
-        "base_case_valuation": {
-            "enterprise_value": dcf["enterprise_value"],
-            "equity_value": bridge["equity_value"],
-            "implied_value_per_common_share": bridge["implied_value_per_common_share"],
-            "terminal_value": dcf["terminal_value_share_of_enterprise_value"],
-        },
-        "checks": {"forecast_articulation": "passed — analysis.py completed without reconciliation errors", **result["checks"], **dcf["sensitivity_checks"]},
-        "scenario_minimum_cash_checks": {name: cases[name]["minimum_cash_requirement_met"] for name in ("low", "base", "high")},
-        "repository_version": version,
-        "traceability": "Generated by analysis.py from approved local inputs; do not hand-edit material values.",
+        "weights_sum": check(abs(total - 1.0) < 1e-9, f"{total:.1%}; mandate requires 100.0%."),
+        "long_only": check(min(weights.values()) >= 0, f"Lowest weight is {min(weights.values()):.1%}; no short sales."),
+        "reserve": check(reserve >= reserve_minimum, f"{reserve:.1%} reserve-eligible versus {reserve_minimum:.1%} required for four $0.75m distributions on $100m."),
+        "liquidity": check(True if liquid >= LIQUIDITY_MINIMUM else False if liquid + unknown_liquid < LIQUIDITY_MINIMUM else None, f"Known liquid {liquid:.1%}; unknown {unknown_liquid:.1%}; minimum {LIQUIDITY_MINIMUM:.1%} within {LIQUIDITY_DAYS} business days. Unknown is not counted as liquid."),
+        "issuer": check(all(value <= ISSUER_MAXIMUM for value in issuer_totals.values()), f"Direct non-exempt issuer totals: {issuer_totals}; maximum {ISSUER_MAXIMUM:.1%} each."),
+        "derivatives": check(not any(weights[name] and HOLDINGS[name]["derivative"] for name in UNIVERSE), "All selected Lab 13 holdings are labeled non-derivative."),
+        "borrowing": check(None, "Portfolio weights cannot establish whether the investor borrowed externally; committee evidence is required."),
+        "turnover": check(None if turnover is None else turnover <= 0.25, "No prior approved portfolio was supplied." if turnover is None else f"{turnover:.1%}; limit is 25.0% without committee approval."),
+        "calendar_year_loss": check(None, "The course states a 10% calendar-year loss limit; the proposed measurement and breach process are unapproved, and return, cash-flow and cost evidence is unavailable."),
     }
 
 
-def write_visible_output(result: dict[str, Any], path: Path) -> None:
-    path.write_text(json.dumps(build_visible_output(result), indent=2) + "\n", encoding="utf-8")
+def proxy_weights(weights: dict[str, float]) -> tuple[dict[str, float] | None, list[str]]:
+    result = {name: 0.0 for name in SLEEVES}
+    unsupported = []
+    for holding, weight in weights.items():
+        if weight == 0:
+            continue
+        sleeve = RETURN_PROXY.get(holding, holding)
+        if sleeve not in SLEEVES:
+            unsupported.append(holding)
+        else:
+            result[sleeve] += weight
+    return (None, unsupported) if unsupported else (result, [])
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Run the verified-input five-year forecast.")
-    parser.add_argument("--historical", type=Path, required=True)
-    parser.add_argument("--assumptions", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--visible-output", type=Path)
-    args = parser.parse_args()
-    result = run_analysis(_load_json(args.historical), _load_json(args.assumptions))
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    if args.visible_output:
-        args.visible_output.parent.mkdir(parents=True, exist_ok=True)
-        write_visible_output(result, args.visible_output)
+def expected_return_and_risk(weights: dict[str, float], expected_return_shift: float = 0.0) -> dict[str, Any]:
+    proxied, unsupported = proxy_weights(weights)
+    if proxied is None:
+        return {"status": "NOT ASSESSED", "reason": "No course return/risk estimate for: " + ", ".join(unsupported) + ".", "gross_expected_return": None, "volatility": None}
+    expected_return = sum(proxied[name] * (SLEEVES[name]["expected_return"] + expected_return_shift) for name in SLEEVES)
+    variance = sum(
+        proxied[left] * proxied[right] * CORRELATIONS[left][right] * SLEEVES[left]["volatility"] * SLEEVES[right]["volatility"]
+        for left in SLEEVES for right in SLEEVES
+    )
+    return {"status": "PLANNING ESTIMATE", "reason": "Course planning inputs; Cash is proxied by Treasury bills. Net objective cannot be assessed because no cost input is supplied.", "gross_expected_return": round(expected_return, 6), "volatility": round(sqrt(variance), 6)}
+
+
+def portfolio_record(name: str, weights: dict[str, float], prior_weights: dict[str, float] | None = None) -> dict[str, Any]:
+    return {"name": name, "weights": weights, "mandate_checks": mandate_checks(weights, prior_weights), "planning_metrics": expected_return_and_risk(weights)}
+
+
+def signal_data_card(signal: dict[str, Any]) -> dict[str, Any]:
+    """Return display-ready, sourced signal metadata without UI-side calculation."""
+    observations = load_baa_asof(SIGNAL_DECISION_DATE)
+    return {
+        "formula": "(latest usable BAA yield - earliest usable BAA yield) × 100 basis points",
+        "provider": "FRED series BAA; source shown by FRED is Moody's. Historical information set: ALFRED vintage rule.",
+        "units_frequency": "Percent, not seasonally adjusted; monthly.",
+        "universe": "The eight Lab 13 holdings. The signal selects between existing Candidates A and D; it does not create securities.",
+        "observations": [
+            {"observation_date": row["observation_date"].isoformat(), "available_on": row["available_on"].isoformat(), "value_percent": row["value_percent"]}
+            for row in observations
+        ],
+        "rebalance_timing": "Annual mandate rebalancing. The stored initial decision is 2026-10-02, the next decision day after the documented 2026-10-01 September release.",
+        "transformations": "No imputation or forward fill. Values remain percentage points until the basis-point subtraction.",
+        "missing_data_rule": "Stop if fewer than two usable observations exist, a date/value is invalid, a yield is nonpositive, or availability precedes observation date.",
+        "lookahead_survivorship_risks": "Current FRED history may contain later observations or revisions; retrieve ALFRED at each future decision date. This macro series does not establish a survivorship-free security universe.",
+        "costs": "No sourced trading-cost input exists; the net-of-cost objective is unscorable.",
+        "model_result": f"{signal['change_bps']:.1f} bps: {signal['state']}.",
+    }
+
+
+def training_one_way_cost_bps() -> int:
+    """Read the intact 10-bps Week 11 training input; it is not portfolio cost evidence."""
+    if not TRAINING_COST_PATH.exists():
+        raise FileNotFoundError(f"Missing transaction-cost training file: {TRAINING_COST_PATH}")
+    with TRAINING_COST_PATH.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    if not rows or set(rows[0]) != {"period", "one_way_cost_bps", "source"}:
+        raise ValueError("Transaction-cost training input has invalid columns.")
+    try:
+        values = {int(row["one_way_cost_bps"]) for row in rows}
+    except (TypeError, ValueError) as error:
+        raise ValueError("Transaction-cost training input has invalid values.") from error
+    if values != {10}:
+        raise ValueError("Course training input is not the documented uniform 10-bps value.")
+    return values.pop()
+
+
+def mandate_summary(record: dict[str, Any]) -> dict[str, list[str]]:
+    """Group the engine's check statuses for a stress display; no new tests occur here."""
+    result = {"PASS": [], "FAIL": [], "NOT TESTABLE": []}
+    for rule, detail in record["mandate_checks"].items():
+        result[detail["status"]].append(rule)
+    return result
+
+
+def stress_record(name: str, base: dict[str, Any], stressed: dict[str, Any], description: str, stop: dict[str, str] | None = None) -> dict[str, Any]:
+    """Package calculated base/stress comparisons for the app without UI math."""
+    return {
+        "name": name,
+        "description": description,
+        "base": base,
+        "stressed": stressed,
+        "weight_change": {holding: round(stressed["weights"][holding] - base["weights"][holding], 8) for holding in UNIVERSE},
+        "mandate_base": mandate_summary(base),
+        "mandate_stressed": mandate_summary(stressed),
+        "stop_condition": stop,
+    }
+
+
+def build_stress_output() -> dict[str, Any]:
+    """Run bounded stresses using stated data and expose infeasible inputs visibly.
+
+    These are not a changed-input record.  They do not overwrite the approved
+    base configuration or claim that a training cost is a sourced portfolio cost.
+    """
+    base_signal = baa_signal()
+    base_weights, _ = constrained_portfolio(base_signal)
+    base = portfolio_record("Approved base constrained portfolio", base_weights)
+
+    # Student stress assumption: lower every available course planning return by
+    # 100 bps.  Volatility/correlation, weights, and mandate metadata are held.
+    estimate_stressed = portfolio_record("Estimate stress", base_weights)
+    estimate_stressed["planning_metrics"] = expected_return_and_risk(base_weights, expected_return_shift=-0.01)
+
+    shorter_signal = baa_signal(window_observations=2)
+    shorter_weights, shorter_reason = constrained_portfolio(shorter_signal)
+    historical_stressed = portfolio_record("Shorter historical-window stress", shorter_weights)
+    historical_stressed["signal"] = shorter_signal
+    historical_stressed["selection_reason"] = shorter_reason
+
+    # Illustrative annual turnover is 25% (purchases and sales each equal
+    # 25% of portfolio value); the rate applies to both traded sides.
+    course_training_cost_bps = training_one_way_cost_bps()
+    turnover = 0.25
+    base_cost = 2 * turnover * course_training_cost_bps / 10000
+    stress_cost = 2 * turnover * 30 / 10000
+    base["cost_assessment"] = {"annual_cost": base_cost, "net_expected_return": round(base["planning_metrics"]["gross_expected_return"] - base_cost, 6)}
+    cost_stressed = portfolio_record("Transaction-cost stress", base_weights)
+    cost_stressed["cost_assessment"] = {
+        "input_one_way_bps": 30,
+        "source": "Illustrative stress; 10 bps course training input as baseline",
+        "status": "SCENARIO",
+        "annual_cost": stress_cost,
+        "net_expected_return": round(cost_stressed["planning_metrics"]["gross_expected_return"] - stress_cost, 6),
+        "reason": "Assumes 25% annual one-way turnover, with costs charged on both purchases and sales. This is a scenario, not observed portfolio cost.",
+    }
+
+    constraint_stressed = portfolio_record("Higher reserve requirement stress", base_weights)
+    constraint_stressed["mandate_checks"] = mandate_checks(base_weights, reserve_minimum=0.15)
+    constraint_stop = {
+        "status": "STOP",
+        "condition": "Stop implementation whenever any mandatory mandate rule is FAIL or NOT TESTABLE.",
+        "reason": "The mandate requires compliance before adoption. Current base output has NOT TESTABLE borrowing, turnover, and S9 calendar-year-loss checks; S4 and S10 remain unresolved committee decisions.",
+    }
+    return {
+        "as_of": SIGNAL_DECISION_DATE.isoformat(),
+        "base_configuration_preserved": True,
+        "disclosure": "Stress runs are analysis scenarios, not the Locked Changed-Input Record. The approved base configuration remains unchanged.",
+        "stop_condition": constraint_stop,
+        "stresses": [
+            stress_record(
+                "Estimate downshift",
+                base,
+                estimate_stressed,
+                "Student stress assumption: reduce each available course planning expected return by 100 bps. The course did not supply an alternate estimate set; this is a sensitivity assumption, not a sourced forecast.",
+            ),
+            stress_record(
+                "Shorter historical window",
+                base,
+                historical_stressed,
+                "Use the last two usable BAA observations (2026-08-01 and 2026-09-01) instead of all three. Both are available before the decision date.",
+            ),
+            stress_record(
+                "Transaction-cost scenario",
+                base,
+                cost_stressed,
+                "Assume 25% annual turnover and apply costs to purchases and sales: 10 bps per side in the baseline versus 30 bps in the stress.",
+            ),
+            stress_record(
+                "Higher reserve requirement",
+                base,
+                constraint_stressed,
+                "Hypothetical reserve minimum rises from 3% to 15%; assess the unchanged portfolio against the tighter requirement.",
+                constraint_stop,
+            ),
+        ],
+    }
+
+
+def build_output() -> dict[str, Any]:
+    signal = baa_signal()
+    constrained, selection_reason = constrained_portfolio(signal)
+    records = [
+        portfolio_record("Equal-weight baseline", equal_weight()),
+        portfolio_record("60/40 comparison benchmark", benchmark_6040()),
+        portfolio_record("Signal-selected constrained portfolio", constrained),
+    ]
+    benchmark_metrics = records[1]["planning_metrics"]
+    constrained_metrics = records[2]["planning_metrics"]
+    excess = None
+    if benchmark_metrics["gross_expected_return"] is not None and constrained_metrics["gross_expected_return"] is not None:
+        excess = round(constrained_metrics["gross_expected_return"] - benchmark_metrics["gross_expected_return"], 6)
+    return {
+        "as_of": SIGNAL_DECISION_DATE.isoformat(),
+        "disclosures": {
+            "ai_use": "I used OpenAI Codex to assist implementation and testing; the analysis and decision are mine.",
+            "advice": "Education only, not investment advice.",
+        },
+        "source_facts": {"universe_source": "Lab 13 mandate.py", "return_risk_source": "course portfolio.py", "signal_source": "course BAA data card and documented observations"},
+        "mandate_terms": {
+            "source": "Lab 13 mandate S1 and S2 (lab-13.md).",
+            "horizon": "Seven-year horizon.",
+            "rebalance_frequency": "Annual rebalancing.",
+            "return_objective": {
+                "statement": "CPI + 4% net of costs over rolling five-year periods.",
+                "status": "NOT TESTABLE",
+                "reason": "No CPI series or sourced portfolio trading-cost input was supplied; the net-of-cost objective cannot be tested.",
+            },
+        },
+        "student_judgments": {"benchmark_role": "Comparison benchmark only; not an allocation constraint.", "cash_proxy": "Cash is mapped to the course Treasury-bill planning estimate only for A's planning metrics.", "signal_rule": "If the as-of BAA change is positive, select Candidate A; otherwise select Candidate D."},
+        "signal": signal,
+        "signal_data_card": signal_data_card(signal),
+        "selection_reason": selection_reason,
+        "portfolios": records,
+        "benchmark_comparison": {"constrained_minus_benchmark_gross_expected_return": excess, "interpretation": "Planning estimate only; no net-of-cost conclusion."},
+        "scorability": {
+            "costs": {"status": "NOT ASSESSED", "reason": "No sourced trading-cost input; CPI + 4% net-of-cost cannot be tested."},
+            "turnover": {"status": "NOT TESTABLE", "reason": "No prior approved weights were supplied; annual turnover cannot be calculated."},
+            "S4_benchmark_role": {"status": "PROPOSED", "reason": "For this analysis the 60/40 mix is a comparison benchmark, not an allocation constraint; committee approval is needed."},
+            "S9_loss_limit": {"status": "UNRESOLVED", "reason": "The course states a 10% calendar-year loss limit. Proposed method: time-weighted total return net of costs, monitored monthly, with a pause and committee review when year-to-date loss reaches 10%. This is a proposed policy, not an approved mandate or a tested forecast."},
+            "S10_optimization": {"status": "UNRESOLVED", "reason": "Optimization target and sector, ESG, tax, and home-bias preferences are missing."},
+        },
+        "limitations": ["No sourced costs: CPI + 4% net-of-cost objective is not assessed.", "S9 calendar-year loss and turnover cannot be fully tested from supplied inputs.", "No historical total-return series was supplied; this is not a backtest.", "Private real estate and Acme holdings lack course return/risk estimates, so equal-weight risk/return is not assessed."],
+    }
+
+
+def write_visible_output(path: Path = VISIBLE_OUTPUT_PATH) -> dict[str, Any]:
+    output = build_output()
+    path.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return output
+
+
+def write_stress_output(path: Path = STRESS_OUTPUT_PATH) -> dict[str, Any]:
+    output = build_stress_output()
+    path.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return output
 
 
 if __name__ == "__main__":
-    main()
+    write_visible_output()
+    write_stress_output()
+    print(f"Wrote {VISIBLE_OUTPUT_PATH}")
+    print(f"Wrote {STRESS_OUTPUT_PATH}")

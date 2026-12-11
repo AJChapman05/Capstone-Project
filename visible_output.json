@@ -66,13 +66,171 @@
       },
       {
         "year": 2029,
-        "cash": 648.0190629103304,
+        "cash": 498.0190629103304,
         "minimum": 1000.0,
         "met": false
       },
       {
         "year": 2030,
-        "cash": -2983.3176215259655,
+        "cash": -2977.767621525966,
+        "minimum": 1000.0,
+        "met": false
+      }
+    ]
+  },
+  "corporate_historical": {
+    "year": 2025,
+    "revenue": 37184.4,
+    "cost_of_sales": 11658.2,
+    "operating_expenses": 22837.4,
+    "total_operating_expenses": 34495.600000000006,
+    "interest_expense": 542.6,
+    "net_income": 1856.7,
+    "cash": 3219.8,
+    "total_debt": 16074.8,
+    "source": "corporate/data/historical/verified.json; see evidence/starbucks-source-ledger.md"
+  },
+  "corporate_forecasts": {
+    "base": [
+      {
+        "year": 2026,
+        "revenue": 37184.4,
+        "operating_income": 2753.646403132002,
+        "net_income": 1636.1743383176815,
+        "interest_expense": 542.6,
+        "ending_cash": 1695.7520587241465,
+        "capex": 2305.4328,
+        "revolver_draw": 0.0,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 0.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2027,
+        "revenue": 37556.244,
+        "operating_income": 3783.256398913323,
+        "net_income": 2398.0857351958593,
+        "interest_expense": 542.6,
+        "ending_cash": 1000.0,
+        "capex": 2253.37464,
+        "revolver_draw": 186.26247120592825,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 186.26247120592825,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2028,
+        "revenue": 38307.36888,
+        "operating_income": 4104.744082856588,
+        "net_income": 2629.0949098792557,
+        "interest_expense": 551.9131235602964,
+        "ending_cash": 1000.0,
+        "capex": 2221.8273950400003,
+        "revolver_draw": 543.1647325217336,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 729.4272037276619,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2029,
+        "revenue": 39265.053102,
+        "operating_income": 4494.932282609849,
+        "net_income": 2897.7370825933644,
+        "interest_expense": 579.0713601863831,
+        "ending_cash": 1000.0,
+        "capex": 2198.842973712,
+        "revolver_draw": 199.47840394913692,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 928.9056076767988,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2030,
+        "revenue": 40443.00469506,
+        "operating_income": 4953.670057508406,
+        "net_income": 3229.822335072179,
+        "interest_expense": 589.04528038384,
+        "ending_cash": 213.23736519203794,
+        "capex": 2224.3652582283003,
+        "revolver_draw": 0.0,
+        "revolver_repayment": 928.9056076767988,
+        "revolver_draw_balance": 0.0,
+        "minimum": 1000.0,
+        "met": false
+      }
+    ],
+    "low": [
+      {
+        "year": 2026,
+        "revenue": 36440.712,
+        "operating_income": 2102.8234450693626,
+        "net_income": 1154.5653493513285,
+        "interest_expense": 542.6,
+        "ending_cash": 1182.8589630296624,
+        "capex": 2368.64628,
+        "revolver_draw": 0.0,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 0.0,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2027,
+        "revenue": 36440.712,
+        "operating_income": 3059.1600821193642,
+        "net_income": 1862.2544607683294,
+        "interest_expense": 542.6,
+        "ending_cash": 1000.0,
+        "capex": 2295.764856,
+        "revolver_draw": 1264.3313460920076,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 1264.3313460920076,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2028,
+        "revenue": 36805.11912,
+        "operating_income": 3301.0641547100568,
+        "net_income": 1994.4832146800377,
+        "interest_expense": 605.8165673046004,
+        "ending_cash": 1000.0,
+        "capex": 2245.1122663200003,
+        "revolver_draw": 1181.5972802699785,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 2445.928626361986,
+        "minimum": 1000.0,
+        "met": true
+      },
+      {
+        "year": 2029,
+        "revenue": 37357.1959068,
+        "operating_income": 3605.039748220758,
+        "net_income": 2175.7060545079676,
+        "interest_expense": 664.8964313180993,
+        "ending_cash": 498.0190629103304,
+        "capex": 2204.0745585012,
+        "revolver_draw": 404.07137363801394,
+        "revolver_repayment": 0.0,
+        "revolver_draw_balance": 2850.0,
+        "minimum": 1000.0,
+        "met": false
+      },
+      {
+        "year": 2030,
+        "revenue": 38104.339824936,
+        "operating_income": 3967.9482206056737,
+        "net_income": 2429.3076832481984,
+        "interest_expense": 685.1,
+        "ending_cash": -2977.767621525966,
+        "capex": 2210.0517098462883,
+        "revolver_draw": 0.0,
+        "revolver_repayment": 2850.0,
+        "revolver_draw_balance": 0.0,
         "minimum": 1000.0,
         "met": false
       }
@@ -91,13 +249,13 @@
       {
         "case": "low",
         "year": 2029,
-        "cash_usd_m": 648.0190629103304,
+        "cash_usd_m": 498.0190629103304,
         "minimum_usd_m": 1000.0
       },
       {
         "case": "low",
         "year": 2030,
-        "cash_usd_m": -2983.3176215259655,
+        "cash_usd_m": -2977.767621525966,
         "minimum_usd_m": 1000.0
       }
     ],
@@ -117,13 +275,13 @@
       {
         "case": "low",
         "year": 2029,
-        "cash_usd_m": 648.0190629103304,
+        "cash_usd_m": 498.0190629103304,
         "minimum_usd_m": 1000.0
       },
       {
         "case": "low",
         "year": 2030,
-        "cash_usd_m": -2983.3176215259655,
+        "cash_usd_m": -2977.767621525966,
         "minimum_usd_m": 1000.0
       }
     ],
@@ -142,13 +300,13 @@
     "source": "corporate/data/historical/verified.json; corporate/data/assumptions/approved.json; evidence/starbucks-source-ledger.md (S-001, S-010)",
     "source_period": "FY2025 historical base; FY2026 Q3 financing evidence; corporate information cutoff 2026-10-19T16:00:00-04:00",
     "units": "USD millions; fiscal-year-end cash and minimum floor; pass/fail flag",
-    "transformation": "Reconciled three-statement model forecasts cash after capped financing; each base and low year is compared with the student-selected floor. Any failed year blocks the proposed position.",
+    "transformation": "Reconciled three-statement model forecasts cash after capped financing; each base and low year is compared with the floor I selected. Any failed year blocks the proposed position.",
     "decision_effect": "Blocks proposed allocation",
     "qualification": "The corporate gate tests the stated model cases, not actual liquidity. Restructuring timing, tax treatment, operating cost/D&A allocation and future facility access are scenario assumptions. Source readiness is not independently verified."
   },
   "student_assumptions": {
     "minimum_cash_usd_m": 1000.0,
-    "maximum_revolver_draw_usd_m": 3000.0,
+    "maximum_revolver_draw_usd_m": 2850.0,
     "financing_interest_rate": 0.05,
     "last_new_facility_draw_fiscal_year": 2029,
     "facility_draw_repayment_fiscal_year": 2030,
@@ -386,7 +544,7 @@
   "action": "BLOCK / DEFER PROPOSED ALLOCATION",
   "action_conditions": "A failed or untestable scenario, unverified source readiness, or failed or untestable mandate check blocks the hypothetical position. Passing checks permit further human review, not an automatic trade.",
   "reversal_triggers": "Reassess if supported corporate evidence or assumptions change, source conflicts are reconciled, and missing mandate evidence becomes available; re-run all checks and seek committee review.",
-  "system_decision": "DEFER decision use pending renewed AI review, source reconciliation, unresolved mandates, and independent cold review",
+  "system_decision": "DEFER decision use pending source/assumption review, unresolved mandate evidence, and independent cold review",
   "limitations": [
     "Hypothetical position only; no actual trade.",
     "S4 and S10 unresolved; 60/40 is a comparison benchmark.",
@@ -394,8 +552,8 @@
     "SBUX risk and return inputs and five-day redemption evidence are not supplied.",
     "Price conflict: Yahoo $97.87 versus Financial Times $98.26; no price-dependent conclusion.",
     "FY2026 restructuring is modeled as a timing/tax scenario; actual payments, production-cost depreciation and future facility availability remain unverified.",
-    "Forecast assumptions are judgments, including a $1,000m cash floor and $3,000m maximum draw.",
+    "Forecast assumptions are judgments, including a $1,000m cash floor and $2,850m baseline draw cap.",
     "Historical snapshot, not current investment advice."
   ],
-  "ai_review": "A Purdue response for the revised financial evidence is recorded and passes the structural status guard; human challenge, evidence check and disposition remain incomplete. System use remains deferred."
+  "ai_review": "A Purdue response for the current $2,850m baseline passed the structural guard. Codex fact-check and challenge were conditionally confirmed by me; source and mandate blockers remain, so system use stays deferred."
 }
